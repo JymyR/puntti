@@ -1,0 +1,2 @@
+# puntti
+Suomalainen kuntosaliharjoittelun seurantasovellus
