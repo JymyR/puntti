@@ -1,4 +1,4 @@
-const CACHE_NAME = "puntti-v2";
+const CACHE_NAME = "puntti-v3";
 
 const FILES_TO_CACHE = [
 

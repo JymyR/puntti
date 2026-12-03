@@ -1,20 +1,43 @@
 :root {
+    /* Värit */
     --background: #111318;
     --surface: #1b1f27;
-    --border: #30343d;
+    --surface-light: #252a34;
+    --border: #303642;
     --accent: #ef4444;
-    --text: #f5f5f5;
+    --accent-hover: #dc2626;
+    --text: #f4f4f5;
     --muted: #9298a5;
     --success: #22c55e;
-    --radius: 12px;
+
+    /* Pyöristykset */
+    --radius: 16px;
+    --radius-small: 8px;
+    --radius-large: 24px;
+
+    /* Välit */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    /* Varjostus */
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+
+    /* Fontti */
+    --font: system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
 }
 /* GENERAL */
 
 body {
-    background-color: #111318;
-    color: white;
-    font-family: Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    font-family: var(--font);
     margin: 0;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
 /* Otsikko */
@@ -65,10 +88,11 @@ body {
 }
 
 .card {
-    background-color: #1b1f27;
-    border: 1px solid #30343d;
-    border-radius: 12px;
-    padding: 25px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow);
 }
 
 .card p {
@@ -84,11 +108,12 @@ body {
 /* Viimeinen treeni */
 
 .recent {
-    background-color: #1b1f27;
-    border: 1px solid #30343d;
-    border-radius: 12px;
-    padding: 25px;
-    margin-top: 25px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-lg);
+    margin-top: var(--space-lg);
+    box-shadow: var(--shadow);
 }
 
 .recent p {
@@ -98,14 +123,22 @@ body {
 /* Painike */
 
 .start-button {
-    background-color: #e63535;
+    background-color: var(--accent);
     color: #111318;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius);
     padding: 16px 25px;
-    font-weight: bold;
+    min-height: 48px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
     margin-top: 25px;
     cursor: pointer;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+}
+
+.start-button:hover:not(:disabled) {
+    background-color: var(--accent-hover);
 }
 
 #resultMessage {
@@ -194,16 +227,22 @@ body {
 }
 
 #workoutForm input {
-    background-color: #111318;
-    border: 1px solid #30343d;
-    border-radius: 8px;
+    box-sizing: border-box;
+    background-color: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
     padding: 14px;
-    color: white;
-    font-size: 15px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    min-height: 48px;
+    transition: border-color 0.2s ease;
 }
 
 #workoutForm input:focus {
-    outline: 1px solid #ef3338;
+    border-color: var(--accent);
+    outline: 2px solid rgba(239, 68, 68, 0.2);
+    outline-offset: 0;
 }
 
 #workoutForm label {
@@ -1155,6 +1194,1317 @@ select:focus {
     .header {
         padding-top:
             calc(20px + env(safe-area-inset-top));
+    }
+
+}
+/* YHTENÄINEN TYPOGRAFIA */
+
+button,
+input,
+select,
+textarea {
+    font-family: var(--font);
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.5px;
+}
+
+.header h1 {
+    letter-spacing: 3px;
+}
+
+.card h3 {
+    font-variant-numeric: tabular-nums;
+}
+
+/* =================================
+   PUNTTI 2.0 – ETUSIVU
+================================= */
+
+.dashboard-date {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+#dashboard .welcome {
+    margin-bottom: 24px;
+}
+
+#dashboard .welcome h2 {
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+#dashboard .welcome p {
+    margin: 4px 0;
+}
+
+/* Harjoituksen aloituskortti */
+
+.workout-hero {
+    background: linear-gradient(
+        135deg,
+        #301e24,
+        var(--surface)
+    );
+
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-large);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow);
+}
+
+.hero-icon {
+    width: 32px;
+    height: 32px;
+    color: var(--accent);
+}
+
+.workout-hero h2 {
+    margin: 16px 0 8px;
+    font-size: 24px;
+}
+
+.workout-hero p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.workout-hero .start-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.workout-hero .start-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+#statusMessage:empty {
+    display: none;
+}
+
+/* Etusivun tilastot */
+
+.dashboard-section-title {
+    margin-top: 28px;
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+#dashboard .stats {
+    margin-top: 0;
+}
+
+#dashboard .card {
+    min-width: 0;
+}
+
+.stat-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
+}
+
+#dashboard .card p {
+    font-size: 12px;
+    margin: 12px 0 4px;
+}
+
+#dashboard .card h2 {
+    font-size: 26px;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Viimeisin sarja */
+
+#dashboard .recent h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+#lastWorkout {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Mobiili */
+
+@media (max-width: 768px) {
+
+    #dashboard .welcome h2 {
+        font-size: 26px;
+    }
+
+    .workout-hero {
+        padding: 20px;
+    }
+
+    .workout-hero h2 {
+        font-size: 22px;
+    }
+
+    #dashboard .card h2 {
+        font-size: 22px;
+    }
+
+}
+/* =================================
+   RESPONSIVE LAYOUT FIX
+================================= */
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+
+    .header {
+        margin-left: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .page {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .recent,
+    .workout-hero {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+}
+/* =================================
+   KOMPAKTI MOBIILIKÄYTTÖLIITTYMÄ
+================================= */
+
+@media (max-width: 768px) {
+
+    .header {
+        padding: 10px 16px;
+        padding-top: calc(10px + env(safe-area-inset-top));
+    }
+
+    .header h1 {
+        font-size: 24px;
+        line-height: 1.2;
+    }
+
+    .header p {
+        display: none;
+    }
+
+    .container {
+        padding: 12px;
+        padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    #activeWorkoutIndicator {
+        margin-top: 8px;
+        padding: 6px 10px;
+    }
+
+}
+/* KOMPAKTIT SISÄLTÖKORTIT */
+
+@media (max-width: 768px) {
+
+    .recent {
+        padding: 12px;
+        margin-top: 12px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+    }
+
+    .page > .recent:first-child {
+        margin-top: 0;
+    }
+
+    .recent h2 {
+        font-size: 19px;
+        margin: 0 0 12px;
+    }
+
+    .recent h3 {
+        font-size: 16px;
+        margin: 8px 0;
+    }
+
+    .recent p {
+        margin: 8px 0;
+        font-size: 14px;
+    }
+
+    .card {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .card p {
+        margin: 0 0 6px;
+        font-size: 12px;
+    }
+
+    .card h2,
+    .card h3 {
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .stats,
+    .analytics-grid {
+        gap: 8px;
+    }
+
+}
+/* KOMPAKTIT HARJOITUSTILASTOT */
+
+@media (max-width: 768px) {
+
+    .active-workout-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin: 12px 0;
+    }
+
+    .active-workout-stats .card {
+        padding: 10px 4px;
+        text-align: center;
+        border-radius: 10px;
+        background-color: var(--surface-light);
+        box-shadow: none;
+    }
+
+    .active-workout-stats .card p {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.3;
+        margin: 0 0 6px;
+    }
+
+    .active-workout-stats .card h2,
+    .active-workout-stats .card h3 {
+        font-size: 19px;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+}
+/* KOMPAKTI ALAVALIKKO */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        padding: 4px 0;
+        padding-bottom: calc(4px + env(safe-area-inset-bottom));
+    }
+
+    .sidebar .nav-button {
+        min-height: 48px;
+        padding: 4px 0;
+        gap: 4px;
+    }
+
+    .sidebar .nav-button svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .sidebar .nav-button span {
+        font-size: 9px;
+    }
+
+}
+/* =================================
+   UUDISTETTU SARJAPALAUTUS
+================================= */
+
+#restTimer {
+    font-size: 40px;
+    line-height: 1.2;
+    margin: 12px 0;
+}
+
+.rest-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.rest-controls .rest-button {
+    padding: 8px 4px;
+    min-height: 44px;
+    font-size: 13px;
+}
+
+.rest-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+#startRest,
+#stopRest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#stopRest {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+#stopRest:hover {
+    border-color: var(--accent);
+}
+
+.rest-actions svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* =================================
+   PUNTTI – COMPACT UI
+================================= */
+
+.set-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.input-group input {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+
+    #workoutForm {
+        gap: 6px;
+    }
+
+    #workoutForm input {
+        min-height: 38px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    #workoutForm label {
+        font-size: 12px;
+    }
+
+    #workoutForm .start-button {
+        min-height: 40px;
+        padding: 8px 12px;
+        margin-top: 6px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    #resultMessage:empty {
+        display: none;
+    }
+
+}
+/* HARJOITUSNÄKYMÄN YKSINKERTAISTAMINEN */
+
+@media (max-width: 768px) {
+
+    #activeWorkoutPanel {
+        padding: 0;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    #activeWorkoutPanel > h2 {
+        font-size: 18px;
+        margin: 0 0 4px;
+    }
+
+    #workoutStatus {
+        font-size: 12px;
+        margin: 4px 0 8px;
+    }
+
+    #activeWorkoutPanel > .recent {
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 10px;
+    }
+
+    #activeWorkoutPanel .recent h2 {
+        font-size: 16px;
+        margin: 0 0 8px;
+    }
+
+}
+/* KOMPAKTI SARJAPALAUTUS */
+
+@media (max-width: 768px) {
+
+    #restTimer {
+        font-size: 32px;
+        margin: 4px 0 8px;
+        line-height: 1.1;
+    }
+
+    .rest-controls {
+        gap: 4px;
+        margin-bottom: 6px;
+    }
+
+    .rest-controls .rest-button {
+        min-height: 36px;
+        padding: 6px 4px;
+        font-size: 12px;
+        border-radius: 6px;
+    }
+
+    .rest-actions {
+        gap: 6px;
+    }
+
+    #startRest,
+    #stopRest {
+        min-height: 38px;
+        padding: 6px;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+
+}
+/* =================================
+   PUNTTI – ULTRA COMPACT UI
+================================= */
+
+@media (max-width: 768px) {
+
+    .header {
+        padding: 6px 12px;
+        padding-top: calc(6px + env(safe-area-inset-top));
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .container {
+        padding: 8px;
+        padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    }
+
+    .recent,
+    #activeWorkoutPanel > .recent {
+        padding: 8px;
+        margin: 6px 0;
+        border-radius: 8px;
+    }
+
+    #activeWorkoutPanel {
+        padding: 0;
+    }
+
+    #activeWorkoutPanel > h2 {
+        font-size: 16px;
+    }
+
+    #activeWorkoutPanel .recent h2 {
+        font-size: 15px;
+        margin: 0 0 6px;
+    }
+
+    #workoutForm {
+        gap: 4px;
+    }
+
+    #workoutForm input {
+        min-height: 34px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 16px;
+    }
+
+    #workoutForm label {
+        font-size: 11px;
+    }
+
+    .input-group {
+        gap: 2px;
+    }
+
+    .set-inputs {
+        gap: 6px;
+    }
+
+    #workoutForm .start-button {
+        min-height: 36px;
+        padding: 6px 10px;
+        margin-top: 4px;
+        font-size: 13px;
+    }
+
+    #restTimer {
+        font-size: 28px;
+        margin: 2px 0 6px;
+    }
+
+    .rest-controls .rest-button {
+        min-height: 32px;
+        padding: 4px;
+    }
+
+    #startRest,
+    #stopRest {
+        min-height: 34px;
+        padding: 4px;
+        font-size: 12px;
+    }
+
+    .card {
+        padding: 8px;
+        border-radius: 8px;
+    }
+
+    .card h2,
+    .card h3 {
+        font-size: 18px;
+    }
+
+    .active-workout-stats .card {
+        padding: 6px 4px;
+    }
+
+    .stats,
+    .active-workout-stats {
+        gap: 6px;
+        margin: 8px 0;
+    }
+
+}
+/* =================================
+   PUNTTI – COMPACT DASHBOARD
+================================= */
+
+@media (max-width: 768px) {
+
+    /* Päävalikon otsikko */
+
+    #dashboard .welcome {
+        margin-bottom: 10px;
+    }
+
+    #dashboard .dashboard-date {
+        font-size: 10px;
+        margin: 0;
+    }
+
+    #dashboard .welcome h2 {
+        font-size: 21px;
+        margin: 4px 0;
+    }
+
+    #dashboard #dailyQuote {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 4px 0 0;
+}
+
+    /* Harjoituksen aloituskortti */
+
+    #dashboard .workout-hero {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: none;
+    }
+
+    #dashboard .hero-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    #dashboard .workout-hero h2 {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    #dashboard .workout-hero p:not(#statusMessage) {
+        display: none;
+    }
+
+    #dashboard .workout-hero .start-button {
+        grid-column: 1 / -1;
+        min-height: 36px;
+        padding: 8px;
+        margin: 0;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+
+    #dashboard #statusMessage {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 12px;
+    }
+
+    /* Tilasto-osion otsikko */
+
+    #dashboard .dashboard-section-title {
+        font-size: 15px;
+        margin: 12px 0 6px;
+    }
+
+    /* Tilastokortit */
+
+    #dashboard .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0;
+    }
+
+    #dashboard .card {
+        padding: 8px;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+
+    #dashboard .stat-icon {
+        width: 17px;
+        height: 17px;
+    }
+
+    #dashboard .card p {
+        font-size: 11px;
+        margin: 3px 0;
+        line-height: 1.3;
+    }
+
+    #dashboard .card h2 {
+        font-size: 19px;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    /* Viimeisin sarja */
+
+    #dashboard .recent {
+        padding: 10px;
+        margin-top: 8px;
+        border-radius: 8px;
+    }
+
+    #dashboard .recent h3 {
+        font-size: 14px;
+        margin: 0 0 4px;
+    }
+
+    #dashboard #lastWorkout {
+        font-size: 13px;
+        margin: 0;
+    }
+
+}
+
+/* =================================
+   PUNTTI – COMPACT EXERCISE LIBRARY
+================================= */
+
+@media (max-width: 768px) {
+
+    #exerciseSearch,
+    #muscleFilter {
+        padding: 6px 10px;
+        min-height: 34px;
+        margin-bottom: 6px;
+        font-size: 16px;
+        border-radius: 6px;
+        background: var(--surface-light);
+    }
+
+    #exerciseList {
+        gap: 4px;
+        max-height: 55vh;
+        max-height: 55dvh;
+    }
+
+    #exerciseList .program-exercise {
+        padding: 6px 8px;
+        gap: 6px;
+        font-size: 12px;
+        line-height: 1.4;
+        border-radius: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    #exerciseList .exercise-button {
+        padding: 5px 10px;
+        min-height: 30px;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+}
+/* =================================
+   LIIKEPANKIN VISUAALINEN VIIMEISTELY
+================================= */
+
+#exerciseList .program-exercise {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+.exercise-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.exercise-name {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.exercise-muscle {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+#exerciseList .exercise-button {
+    flex-shrink: 0;
+}
+/* =================================
+   PUNTTI – LIIKKEIDEN KUVAHAKU
+================================= */
+
+.exercise-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.exercise-image-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: var(--surface-light);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.exercise-image-button:hover,
+.exercise-image-button:active {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.exercise-image-button svg {
+    width: 15px;
+    height: 15px;
+}
+
+#exerciseList .exercise-actions .exercise-button {
+    margin: 0;
+}
+
+#programDay {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    margin: 4px 0 10px;
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 16px;
+}
+/* =================================
+   PUNTTI – TOISTOVÄLIT
+================================= */
+
+.program-editor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.program-editor-row .program-exercise-name {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    grid-column: 1 / -1;
+}
+
+.program-number-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.program-number-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 0;
+}
+
+.program-number-fields input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 8px;
+    margin: 0;
+    font-size: 16px;
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.program-editor-row .delete-button {
+    justify-self: end;
+    width: auto;
+    min-height: 28px;
+    padding: 4px 12px;
+    margin: 0;
+    font-size: 11px;
+}
+
+/* =================================
+   PUNTTI – VIIKKOKALENTERI
+================================= */
+
+.weekly-calendar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+.weekly-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.weekly-calendar-header h3 {
+    font-size: 14px;
+    margin: 0;
+}
+
+#weeklyTrainingDays {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+#weeklyCalendarDays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 54px;
+    padding: 5px 0;
+    margin: 0;
+    background: var(--surface-light);
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.calendar-day-name {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.calendar-day-date {
+    font-size: 10px;
+}
+
+.calendar-day svg {
+    width: 15px;
+    height: 15px;
+}
+
+.calendar-day.has-workout svg {
+    color: var(--accent);
+}
+
+.calendar-day.is-today {
+    border-color: var(--accent);
+}
+
+.calendar-day.is-selected {
+    background: var(--accent);
+    color: white;
+}
+
+.calendar-day.is-selected svg {
+    color: white;
+}
+
+#weeklyCalendarDetails {
+    margin-top: 8px;
+    padding: 6px 8px;
+    background: var(--surface-light);
+    border-radius: 6px;
+}
+
+.calendar-detail-day {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+#weeklyCalendarDetails h4 {
+    font-size: 14px;
+    margin: 1px 0;
+}
+
+#weeklyCalendarDetails p {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0;
+}
+
+/* =================================
+   PUNTTI – PÄIVÄN HARJOITUS
+================================= */
+
+#todayWorkoutTitle {
+    font-size: 17px;
+    margin: 0;
+}
+
+#dashboard .workout-hero #todayWorkoutInfo {
+    display: block;
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.3;
+    margin: 0;
+}
+
+#startFreeWorkout {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 26px;
+    padding: 3px;
+    margin: 0;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+#startFreeWorkout:hover {
+    color: var(--text);
+}
+
+#startFreeWorkout[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+
+    #dashboard .workout-hero {
+        gap: 5px;
+        padding: 10px;
+    }
+
+    #todayWorkoutTitle {
+        font-size: 16px;
+    }
+
+    #dashboard #startWorkout {
+        min-height: 36px;
+        margin: 0;
+    }
+
+}
+
+/* =================================
+   PUNTTI – SARJASEURANTA
+================================= */
+
+#exerciseSetTracker {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 10px;
+}
+
+.set-tracker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.set-tracker-info {
+    min-width: 0;
+}
+
+#trackerExercisePosition,
+#trackerExerciseTarget {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+#exerciseSetTracker #trackerExerciseName {
+    color: var(--text);
+    font-size: 15px;
+    margin: 2px 0;
+}
+
+#trackerSetCount {
+    color: var(--accent);
+    font-size: 22px;
+    white-space: nowrap;
+}
+
+#trackerSetProgress {
+    display: flex;
+    gap: 4px;
+    margin: 8px 0 4px;
+}
+
+.set-progress-segment {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.set-progress-segment.completed {
+    background: var(--success);
+}
+
+#exerciseSetTracker #trackerSetMessage {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 4px 0 0;
+}
+
+#trackerSetCount.completed,
+#exerciseSetTracker #trackerSetMessage.completed {
+    color: var(--success);
+}
+
+#resumeProgram {
+    width: 100%;
+    min-height: 32px;
+    padding: 5px 8px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+/* =================================
+   PUNTTI – KOMPAKTI SARJAKIRJAUS
+================================= */
+
+@media (max-width: 768px) {
+
+    /* Edellinen harjoitus */
+
+    #previousPerformance {
+        padding: 8px;
+        margin: 4px 0;
+        border-radius: 6px;
+    }
+
+    #previousPerformance h4 {
+        font-size: 10px;
+        letter-spacing: 0.5px;
+        margin: 0 0 6px;
+    }
+
+    .previous-stats {
+        gap: 6px;
+    }
+
+    .previous-stats small {
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    .previous-stats strong {
+        font-size: 16px;
+        line-height: 1.2;
+        margin-top: 2px;
+    }
+
+    #previousExerciseSets {
+        margin-top: 6px;
+        padding-top: 4px;
+    }
+
+    .previous-set {
+        font-size: 11px;
+        line-height: 1.3;
+        padding: 2px 0;
+    }
+
+    /* Progressiopalaute */
+
+    #progressFeedback {
+        padding: 6px 8px;
+        margin: 4px 0;
+        border-radius: 6px;
+    }
+
+    #progressFeedback small {
+        font-size: 10px;
+    }
+
+    #progressFeedback strong {
+        font-size: 13px;
+        margin-top: 2px;
+    }
+
+    /* Sarjaseuranta */
+
+    #exerciseSetTracker {
+        padding: 6px 8px;
+        margin-bottom: 4px;
+    }
+
+    #trackerExercisePosition,
+    #trackerExerciseTarget {
+        font-size: 10px;
+    }
+
+    #exerciseSetTracker #trackerExerciseName {
+        font-size: 13px;
+        margin: 1px 0;
+    }
+
+    #trackerSetCount {
+        font-size: 18px;
+    }
+
+    #trackerSetProgress {
+        margin: 4px 0 2px;
+    }
+
+    .set-progress-segment {
+        height: 4px;
+    }
+
+    #exerciseSetTracker #trackerSetMessage {
+        font-size: 10px;
+        margin: 2px 0 0;
+    }
+
+    /* Aktiivisen harjoituksen tilailmaisin */
+
+    #activeWorkoutIndicator {
+        padding: 3px 8px;
+        margin-top: 4px;
+        font-size: 11px;
+        gap: 6px;
+    }
+
+    #workoutStatus {
+        margin: 2px 0 4px;
+        font-size: 11px;
     }
 
 }

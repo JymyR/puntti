@@ -1,6 +1,11 @@
+let selectedWeekday = new Date().getDay();
+
 const activeWorkoutEntries = [];
 
 let workoutActive = false;
+
+let activeProgram = null;
+let lastSelectedExercise = "";
 
 let workoutStartTime = null;
 
@@ -18,6 +23,11 @@ function startWorkout() {
     if (!workoutActive) {
 
         workoutActive = true;
+        activeProgram = programSelect.value !== ""
+    ? JSON.parse(JSON.stringify(
+        trainingPrograms[Number(programSelect.value)]
+    ))
+    : null;
         document.getElementById(
     "activeWorkoutIndicator"
 ).hidden = false;
@@ -55,7 +65,7 @@ function startWorkout() {
 
 const button = document.getElementById("startWorkout");
 
-button.addEventListener("click", startWorkout);
+button.addEventListener("click", startTodayWorkout);
 
 const exerciseName = "Penkkipunnerrus";
 
@@ -100,6 +110,8 @@ workoutForm.addEventListener("submit", function(event) {
 
     activeWorkoutEntries.push(workout);
 
+    updateExerciseSetTracker();
+
     updateActiveWorkoutStats();
 
     renderActiveWorkout();
@@ -125,9 +137,12 @@ workoutForm.addEventListener("submit", function(event) {
 
     console.log(workoutEntries);
 
-    const result = document.getElementById("resultMessage");
+const result = document.getElementById("resultMessage");
 
-    result.textContent = exercise + ": " + weight + " kg × " + reps + " reps = " + volume + " kg";
+result.textContent = exercise + ": " + weight + " kg × " + reps + " reps = " + volume + " kg";
+
+advanceToNextExercise();
+
 });
 
 function renderWorkoutHistory() {
@@ -354,7 +369,8 @@ programSelect.addEventListener("change", function() {
         entry.className = "program-exercise";
 
         entry.textContent = exercise.name + " – " +
-            exercise.sets + " × " + exercise.reps;
+    exercise.sets + " × " +
+    formatProgramReps(exercise);
 
         const selectButton = document.createElement("button");
 
@@ -376,6 +392,7 @@ programSelect.addEventListener("change", function() {
             document.getElementById("weightInput").focus();
             updatePreviousPerformance();
             updateProgressFeedback();
+            updateExerciseSetTracker();
 
         });
 
@@ -388,35 +405,132 @@ programSelect.addEventListener("change", function() {
 
 
 const exerciseLibrary = [
-    { name: "Penkkipunnerrus", muscle: "Rinta" },
-    { name: "Vinopenkkipunnerrus", muscle: "Rinta" },
-    { name: "Ristikkäistalja", muscle: "Rinta" },
 
+    // RINTA
+
+    { name: "Penkkipunnerrus", muscle: "Rinta" },
+    { name: "Penkkipunnerrus käsipainoilla", muscle: "Rinta" },
+    { name: "Penkkipunnerrus Smith-laitteessa", muscle: "Rinta" },
+    { name: "Vinopenkkipunnerrus", muscle: "Rinta" },
+    { name: "Vinopenkkipunnerrus käsipainoilla", muscle: "Rinta" },
+    { name: "Vinopenkkipunnerrus Smith-laitteessa", muscle: "Rinta" },
+    { name: "Alaviistopenkkipunnerrus", muscle: "Rinta" },
+    { name: "Rintapunnerrus laitteessa", muscle: "Rinta" },
+    { name: "Pec deck", muscle: "Rinta" },
+    { name: "Ristikkäistalja", muscle: "Rinta" },
+    { name: "Ristikkäistalja alhaalta", muscle: "Rinta" },
+    { name: "Vipunostot rinnalle käsipainoilla", muscle: "Rinta" },
+    { name: "Punnerrus", muscle: "Rinta" },
+    { name: "Dippi", muscle: "Rinta" },
+
+    // SELKÄ
+
+    { name: "Maastaveto", muscle: "Selkä" },
     { name: "Leuanveto", muscle: "Selkä" },
+    { name: "Leuanveto vastaotteella", muscle: "Selkä" },
+    { name: "Leuanveto lisäpainolla", muscle: "Selkä" },
+    { name: "Avustettu leuanveto", muscle: "Selkä" },
     { name: "Ylätalja", muscle: "Selkä" },
+    { name: "Ylätalja kapealla otteella", muscle: "Selkä" },
+    { name: "Ylätalja vastaotteella", muscle: "Selkä" },
+    { name: "Ylätalja yhdellä kädellä", muscle: "Selkä" },
     { name: "Kulmasoutu", muscle: "Selkä" },
+    { name: "Kulmasoutu käsipainolla", muscle: "Selkä" },
+    { name: "Kulmasoutu Smith-laitteessa", muscle: "Selkä" },
     { name: "Alatalja", muscle: "Selkä" },
+    { name: "Alatalja yhdellä kädellä", muscle: "Selkä" },
+    { name: "T-kulmasoutu", muscle: "Selkä" },
+    { name: "Rintatuettu soutu", muscle: "Selkä" },
+    { name: "Suorin käsin ylätalja", muscle: "Selkä" },
+    { name: "Selänojennus", muscle: "Selkä" },
+
+    // JALAT
 
     { name: "Kyykky", muscle: "Jalat" },
+    { name: "Etukyykky", muscle: "Jalat" },
     { name: "Hack kyykky", muscle: "Jalat" },
+    { name: "Kyykky Smith-laitteessa", muscle: "Jalat" },
+    { name: "Goblet-kyykky", muscle: "Jalat" },
     { name: "Jalkaprässi", muscle: "Jalat" },
+    { name: "Jalkaprässi yhdellä jalalla", muscle: "Jalat" },
+    { name: "Bulgarialainen askelkyykky", muscle: "Jalat" },
+    { name: "Askelkyykky", muscle: "Jalat" },
+    { name: "Askelkyykky taakse", muscle: "Jalat" },
+    { name: "Korokkeelle nousu", muscle: "Jalat" },
     { name: "Romanialainen maastaveto", muscle: "Jalat" },
+    { name: "Yhden jalan romanialainen maastaveto", muscle: "Jalat" },
+    { name: "Sumomaastaveto", muscle: "Jalat" },
     { name: "Reiden ojennus", muscle: "Jalat" },
     { name: "Reiden koukistus", muscle: "Jalat" },
+    { name: "Reiden koukistus istuen", muscle: "Jalat" },
+    { name: "Nordic hamstring curl", muscle: "Jalat" },
+    { name: "Hip thrust", muscle: "Jalat" },
+    { name: "Pakarasilta", muscle: "Jalat" },
+    { name: "Lonkan loitonnus", muscle: "Jalat" },
+    { name: "Lonkan lähennys", muscle: "Jalat" },
     { name: "Pohjenousu", muscle: "Jalat" },
+    { name: "Pohjenousu istuen", muscle: "Jalat" },
+
+    // OLKAPÄÄT
 
     { name: "Pystypunnerrus", muscle: "Olkapäät" },
+    { name: "Pystypunnerrus käsipainoilla", muscle: "Olkapäät" },
+    { name: "Pystypunnerrus Smith-laitteessa", muscle: "Olkapäät" },
+    { name: "Pystypunnerrus laitteessa", muscle: "Olkapäät" },
+    { name: "Arnold-punnerrus", muscle: "Olkapäät" },
     { name: "Vipunostot", muscle: "Olkapäät" },
+    { name: "Vipunostot taljassa", muscle: "Olkapäät" },
+    { name: "Vipunostot laitteessa", muscle: "Olkapäät" },
+    { name: "Vipunostot eteen", muscle: "Olkapäät" },
+    { name: "Vipunostot taakse", muscle: "Olkapäät" },
+    { name: "Reverse pec deck", muscle: "Olkapäät" },
     { name: "Face pull", muscle: "Olkapäät" },
+    { name: "Pystysoutu", muscle: "Olkapäät" },
+
+    // KÄDET
 
     { name: "Hauiskääntö", muscle: "Kädet" },
+    { name: "Hauiskääntö käsipainoilla", muscle: "Kädet" },
+    { name: "Hauiskääntö EZ-tangolla", muscle: "Kädet" },
+    { name: "Hauiskääntö taljassa", muscle: "Kädet" },
+    { name: "Hauiskääntö vinopenkillä", muscle: "Kädet" },
+    { name: "Hauiskääntö Scott-penkillä", muscle: "Kädet" },
+    { name: "Hauiskääntö laitteessa", muscle: "Kädet" },
+    { name: "Keskitetty hauiskääntö", muscle: "Kädet" },
     { name: "Hammer-kääntö", muscle: "Kädet" },
+    { name: "Hammer-kääntö taljassa", muscle: "Kädet" },
     { name: "Ojentajapunnerrus", muscle: "Kädet" },
+    { name: "Ojentajapunnerrus köydellä", muscle: "Kädet" },
+    { name: "Ojentajapunnerrus yhdellä kädellä", muscle: "Kädet" },
+    { name: "Ojentajapunnerrus pään yli taljassa", muscle: "Kädet" },
+    { name: "Ojentajapunnerrus pään yli käsipainolla", muscle: "Kädet" },
+    { name: "Ranskalainen punnerrus", muscle: "Kädet" },
+    { name: "Kapea penkkipunnerrus", muscle: "Kädet" },
+    { name: "Rannekääntö", muscle: "Kädet" },
+    { name: "Käänteinen hauiskääntö", muscle: "Kädet" },
+
+    // KESKIVARTALO
 
     { name: "Vatsarutistus", muscle: "Keskivartalo" },
-    { name: "Lankku", muscle: "Keskivartalo" }
+    { name: "Vatsarutistus taljassa", muscle: "Keskivartalo" },
+    { name: "Vatsarutistus laitteessa", muscle: "Keskivartalo" },
+    { name: "Istumaannousu", muscle: "Keskivartalo" },
+    { name: "Jalkojen nosto", muscle: "Keskivartalo" },
+    { name: "Jalkojen nosto roikkuen", muscle: "Keskivartalo" },
+    { name: "Polvien nosto roikkuen", muscle: "Keskivartalo" },
+    { name: "Vatsarulla", muscle: "Keskivartalo" },
+    { name: "Lankku", muscle: "Keskivartalo" },
+    { name: "Sivulankku", muscle: "Keskivartalo" },
+    { name: "Russian twist", muscle: "Keskivartalo" },
+    { name: "Pallof press", muscle: "Keskivartalo" }
+
 ];
 
+exerciseLibrary.sort(function(a, b) {
+
+    return a.name.localeCompare(b.name, "fi");
+
+});
 
 function renderExerciseLibrary() {
 
@@ -431,8 +545,17 @@ function renderExerciseLibrary() {
 
     const filteredExercises = exerciseLibrary.filter(function(exercise) {
 
-        const matchesSearch = exercise.name
-            .toLowerCase().includes(search);
+        const searchableText =
+    (exercise.name + " " + exercise.muscle)
+        .toLowerCase();
+
+const searchWords = search.trim().split(/\s+/);
+
+const matchesSearch = searchWords.every(function(word) {
+
+    return searchableText.includes(word);
+
+});
 
         const matchesMuscle =
             muscle === "" || exercise.muscle === muscle;
@@ -447,7 +570,21 @@ function renderExerciseLibrary() {
 
         entry.className = "program-exercise";
 
-        entry.textContent = exercise.name + " – " + exercise.muscle;
+        const exerciseInfo = document.createElement("div");
+exerciseInfo.className = "exercise-info";
+
+const exerciseName = document.createElement("span");
+exerciseName.className = "exercise-name";
+exerciseName.textContent = exercise.name;
+
+const exerciseMuscle = document.createElement("span");
+exerciseMuscle.className = "exercise-muscle";
+exerciseMuscle.textContent = exercise.muscle;
+
+exerciseInfo.appendChild(exerciseName);
+exerciseInfo.appendChild(exerciseMuscle);
+
+entry.appendChild(exerciseInfo);
 
         const selectButton = document.createElement("button");
 
@@ -466,11 +603,58 @@ document.querySelector(
             document.getElementById("weightInput").focus();
             updatePreviousPerformance();
             updateProgressFeedback();
+            updateExerciseSetTracker();
 
         });
 
-        entry.appendChild(selectButton);
-        list.appendChild(entry);
+        // Kuvahakupainike
+
+const imageButton = document.createElement("a");
+
+imageButton.className = "exercise-image-button";
+
+imageButton.href =
+    "https://www.google.com/search?tbm=isch&q=" +
+    encodeURIComponent(
+        exercise.name + " kuntosali suoritustekniikka"
+    );
+
+imageButton.target = "_blank";
+imageButton.rel = "noopener noreferrer";
+
+imageButton.setAttribute(
+    "aria-label",
+    "Kuvahaku: " + exercise.name
+);
+
+imageButton.title = "Näytä kuvia liikkeestä";
+
+imageButton.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg"
+        width="16" height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <path d="m21 15-5-5L5 21"/>
+    </svg>
+`;
+
+// Painikkeiden yhteinen säiliö
+
+const exerciseActions = document.createElement("div");
+
+exerciseActions.className = "exercise-actions";
+
+exerciseActions.appendChild(imageButton);
+exerciseActions.appendChild(selectButton);
+
+entry.appendChild(exerciseActions);
+list.appendChild(entry);
 
     }
 
@@ -766,6 +950,8 @@ function finishWorkout() {
     }
 
     workoutActive = false;
+    activeProgram = null;
+    updateExerciseSetTracker();
     document.getElementById(
     "activeWorkoutIndicator"
 ).hidden = true;
@@ -825,9 +1011,9 @@ document.getElementById("finishWorkout")
     });
 
 
-let restDuration = 90;
+let restDuration = 120;
 
-let restRemaining = 90;
+let restRemaining = 120;
 
 let restInterval = null;
 
@@ -1177,6 +1363,8 @@ function openProgramEditor() {
 
     document.getElementById("programName").value = "";
 
+    document.getElementById("programDay").value = "";
+
     document.getElementById("programExerciseRows").innerHTML = "";
 
     programEditor.hidden = false;
@@ -1195,26 +1383,46 @@ document.getElementById("newProgram")
     row.className = "program-editor-row";
 
     row.innerHTML = `
-        <select class="program-exercise-name"></select>
+    <select class="program-exercise-name"></select>
 
-        <input
-            class="program-sets"
-            type="number"
-            min="1"
-            value="3"
-        >
+    <div class="program-number-fields">
 
-        <input
-            class="program-reps"
-            type="number"
-            min="1"
-            value="10"
-        >
+        <label>
+            Sarjat
+            <input
+                class="program-sets"
+                type="number"
+                min="1"
+                value="3"
+            >
+        </label>
 
-        <button class="delete-button">
-            Poista
-        </button>
-    `;
+        <label>
+            Toistot min.
+            <input
+                class="program-reps"
+                type="number"
+                min="1"
+                value="8"
+            >
+        </label>
+
+        <label>
+            Toistot max.
+            <input
+                class="program-reps-max"
+                type="number"
+                min="1"
+                value="12"
+            >
+        </label>
+
+    </div>
+
+    <button type="button" class="delete-button">
+        Poista
+    </button>
+`;
 
     const select = row.querySelector(
         ".program-exercise-name"
@@ -1240,6 +1448,8 @@ document.getElementById("newProgram")
 
         row.querySelector(".program-reps").value =
             exercise.reps;
+        row.querySelector(".program-reps-max").value =
+    exercise.repsMax ?? exercise.reps;
 
     }
 
@@ -1295,17 +1505,23 @@ document.getElementById("addProgramExercise")
             ),
 
             reps: Number(
-                row.querySelector(".program-reps").value
-            )
+    row.querySelector(".program-reps").value
+),
+
+repsMax: Number(
+    row.querySelector(".program-reps-max").value
+)
 
         };
 
         if (
-            !Number.isInteger(exercise.sets) ||
-            !Number.isInteger(exercise.reps) ||
-            exercise.sets < 1 ||
-            exercise.reps < 1
-        ) {
+    !Number.isInteger(exercise.sets) ||
+    !Number.isInteger(exercise.reps) ||
+    !Number.isInteger(exercise.repsMax) ||
+    exercise.sets < 1 ||
+    exercise.reps < 1 ||
+    exercise.repsMax < exercise.reps
+) {
 
             alert("Tarkista sarja- ja toistomäärät.");
 
@@ -1319,8 +1535,11 @@ document.getElementById("addProgramExercise")
 
     const program = {
 
-        name: name,
-        exercises: exercises
+    name: name,
+
+    day: document.getElementById("programDay").value,
+
+    exercises: exercises
 
     };
 
@@ -1361,6 +1580,15 @@ document.getElementById("cancelProgram")
 
     function renderCustomPrograms() {
 
+        if (
+    document.getElementById("weeklyCalendar") &&
+    typeof selectedWeekday !== "undefined"
+) {
+    renderWeeklyCalendar();
+
+    updateTodayWorkout();
+}
+
     const list = document.getElementById(
         "customProgramList"
     );
@@ -1387,7 +1615,24 @@ document.getElementById("cancelProgram")
 
         const heading = document.createElement("h3");
 
-        heading.textContent = program.name;
+        const weekdays = [
+    "Sunnuntai",
+    "Maanantai",
+    "Tiistai",
+    "Keskiviikko",
+    "Torstai",
+    "Perjantai",
+    "Lauantai"
+];
+
+const dayName =
+    program.day !== undefined && program.day !== ""
+        ? weekdays[Number(program.day)]
+        : "";
+
+heading.textContent = dayName
+    ? dayName + " – " + program.name
+    : program.name;
 
         const info = document.createElement("small");
 
@@ -1407,9 +1652,9 @@ document.getElementById("cancelProgram")
             row.className = "program-exercise";
 
             row.textContent =
-                exercise.name + " – " +
-                exercise.sets + " × " +
-                exercise.reps;
+    exercise.name + " – " +
+    exercise.sets + " × " +
+    formatProgramReps(exercise);
 
             card.appendChild(row);
 
@@ -1457,6 +1702,9 @@ function editProgram(index) {
     editingProgramIndex = index;
 
     const program = trainingPrograms[index];
+
+    document.getElementById("programDay").value =
+    program.day ?? "";
 
     document.getElementById("programName").value =
         program.name;
@@ -2179,3 +2427,960 @@ document.getElementById("activeWorkoutIndicator")
     });
 
 }
+/* ETUSIVUN PÄIVÄMÄÄRÄ */
+
+function updateDashboardDate() {
+
+    const today = new Date();
+
+    const formattedDate = today.toLocaleDateString(
+        "fi-FI",
+        {
+            weekday: "long",
+            day: "numeric",
+            month: "long"
+        }
+    );
+
+    document.getElementById("dashboardDate").textContent =
+        formattedDate;
+
+}
+
+updateDashboardDate();
+
+/* =================================
+   PÄIVÄN MOTIVAATIO
+================================= */
+
+const motivationalQuotes = [
+    "Jokainen harjoitus vie eteenpäin.",
+    "Kehitys syntyy toistoista.",
+    "Ole tänään parempi kuin eilen.",
+    "Kuri kantaa, kun motivaatio katoaa.",
+    "Pienet askeleet, suuret tulokset.",
+    "Keskity siihen, mitä voit hallita.",
+    "Johdonmukaisuus voittaa täydellisyyden.",
+    "Vahvempi jokaisella toistolla.",
+    "Tulokset ansaitaan, ei odoteta.",
+    "Luota prosessiin.",
+    "Tee työ, vaikka kukaan ei katso.",
+    "Kehitys vaatii kärsivällisyyttä.",
+    "Rakenna vahvempaa versiota itsestäsi.",
+    "Tämän päivän työ on huomisen voima.",
+    "Tavoitteet saavutetaan teoilla.",
+    "Haasta itsesi, älä muita.",
+    "Jokainen sarja merkitsee.",
+    "Anna tekemisen puhua.",
+    "Pitkäjänteisyys palkitaan.",
+    "Voima rakentuu päivä kerrallaan."
+];
+
+function updateDailyQuote() {
+
+    const today = new Date();
+
+    const dayNumber = Math.floor(
+        Date.UTC(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate()
+        ) / 86400000
+    );
+
+    const quoteIndex =
+        dayNumber % motivationalQuotes.length;
+
+    document.getElementById("dailyQuote").textContent =
+        motivationalQuotes[quoteIndex];
+
+}
+
+updateDailyQuote();
+
+
+function formatProgramReps(exercise) {
+
+    const min = exercise.reps;
+    const max = exercise.repsMax ?? min;
+
+    return min === max
+        ? String(min)
+        : min + "–" + max;
+
+}
+
+/* =================================
+   PUNTTI – VALMIS 5-JAKOINEN OHJELMA
+================================= */
+
+const presetFiveDayProgram = [
+
+    {
+        name: "Upper",
+        day: "1",
+        exercises: [
+            { name: "Penkkipunnerrus", sets: 4, reps: 4, repsMax: 6 },
+            { name: "Leuanveto", sets: 3, reps: 6, repsMax: 8 },
+            { name: "Vinopenkki käsipainoilla", sets: 3, reps: 8, repsMax: 10 },
+            { name: "Rintatuettu soutu", sets: 3, reps: 6, repsMax: 10 },
+            { name: "Sivuvipunostot", sets: 3, reps: 12, repsMax: 15 },
+            { name: "Hauiskääntö", sets: 2, reps: 10, repsMax: 12 },
+            { name: "Ojentajapunnerrus", sets: 2, reps: 10, repsMax: 12 }
+        ]
+    },
+
+    {
+        name: "Lower A",
+        day: "2",
+        exercises: [
+            { name: "Jalkaprässi", sets: 3, reps: 6, repsMax: 8 },
+            { name: "Romanialainen maastaveto", sets: 3, reps: 6, repsMax: 8 },
+            { name: "Reiden koukistus", sets: 3, reps: 8, repsMax: 12 },
+            { name: "Reiden ojennus", sets: 2, reps: 10, repsMax: 12 },
+            { name: "Pohjenousut", sets: 3, reps: 10, repsMax: 15 },
+            { name: "Vatsarutistus taljassa", sets: 3, reps: 12, repsMax: 15 }
+        ]
+    },
+
+    {
+        name: "Push",
+        day: "3",
+        exercises: [
+            { name: "Vinopenkki tangolla", sets: 3, reps: 8, repsMax: 10 },
+            { name: "Rintaprässi", sets: 3, reps: 10, repsMax: 12 },
+            { name: "Pystypunnerrus", sets: 3, reps: 8, repsMax: 10 },
+            { name: "Sivuvipunostot taljassa", sets: 3, reps: 12, repsMax: 15 },
+            { name: "Ojentajapunnerrus köydellä", sets: 3, reps: 10, repsMax: 15 },
+            { name: "Ojentajapunnerrus pään yli", sets: 2, reps: 12, repsMax: 15 }
+        ]
+    },
+
+    {
+        name: "Pull",
+        day: "5",
+        exercises: [
+            { name: "Ylätalja", sets: 3, reps: 8, repsMax: 12 },
+            { name: "Alatalja", sets: 3, reps: 8, repsMax: 12 },
+            { name: "Yhden käden soutu", sets: 2, reps: 10, repsMax: 12 },
+            { name: "Takaolkapäälaite", sets: 3, reps: 12, repsMax: 15 },
+            { name: "Hauiskääntö tangolla", sets: 3, reps: 8, repsMax: 12 },
+            { name: "Hammer-kääntö", sets: 2, reps: 10, repsMax: 12 }
+        ]
+    },
+
+    {
+        name: "Lower B",
+        day: "6",
+        exercises: [
+            { name: "Jalkaprässi", sets: 3, reps: 10, repsMax: 12 },
+            { name: "Reiden koukistus", sets: 3, reps: 10, repsMax: 15 },
+            { name: "Reiden ojennus", sets: 3, reps: 12, repsMax: 15 },
+            { name: "Hip thrust", sets: 2, reps: 10, repsMax: 15 },
+            { name: "Pohjenousut", sets: 3, reps: 12, repsMax: 15 },
+            { name: "Vatsarutistus", sets: 3, reps: 12, repsMax: 15 }
+        ]
+    }
+];
+/* =================================
+   PUNTTI – LIIKENIMIEN YHTEENSOPIVUUS
+================================= */
+
+const presetExerciseNameCorrections = {
+
+    "Vinopenkki käsipainoilla":
+        "Vinopenkkipunnerrus käsipainoilla",
+
+    "Sivuvipunostot":
+        "Vipunostot",
+
+    "Pohjenousut":
+        "Pohjenousu",
+
+    "Vinopenkki tangolla":
+        "Vinopenkkipunnerrus",
+
+    "Rintaprässi":
+        "Rintapunnerrus laitteessa",
+
+    "Sivuvipunostot taljassa":
+        "Vipunostot taljassa",
+
+    "Ojentajapunnerrus pään yli":
+        "Ojentajapunnerrus pään yli taljassa",
+
+    "Yhden käden soutu":
+        "Kulmasoutu käsipainolla",
+
+    "Takaolkapäälaite":
+        "Reverse pec deck",
+
+    "Hauiskääntö tangolla":
+        "Hauiskääntö EZ-tangolla"
+
+};
+
+function correctProgramExerciseNames(programs) {
+
+    let corrected = 0;
+
+    for (const program of programs) {
+
+        for (const exercise of program.exercises) {
+
+            const newName =
+                presetExerciseNameCorrections[exercise.name];
+
+            if (
+                newName &&
+                exerciseLibrary.some(item => item.name === newName)
+            ) {
+
+                exercise.name = newName;
+
+                corrected++;
+
+            }
+
+        }
+
+    }
+
+    return corrected;
+
+}
+
+// Korjataan valmiin ohjelman lähdetiedot
+
+correctProgramExerciseNames(presetFiveDayProgram);
+
+// Korjataan jo tallennetut ohjelmat
+
+const correctedProgramExercises =
+    correctProgramExerciseNames(trainingPrograms);
+
+if (correctedProgramExercises > 0) {
+
+    localStorage.setItem(
+        "forgePrograms",
+        JSON.stringify(trainingPrograms)
+    );
+
+    renderCustomPrograms();
+
+    updateProgramSelect();
+
+}
+
+console.log(
+    "Korjattuja liikenimiä:",
+    correctedProgramExercises
+);
+
+function importFiveDayProgram() {
+
+    const alreadyImported = localStorage.getItem(
+        "punttiFiveDayImported"
+    );
+
+    if (alreadyImported === "true") {
+
+        showToast("Ohjelma on jo tuotu");
+
+        return;
+
+    }
+
+    const confirmed = confirm(
+        "Lisätäänkö kaikki viisi harjoitusohjelmaa?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    for (const program of presetFiveDayProgram) {
+
+        trainingPrograms.push(
+            JSON.parse(JSON.stringify(program))
+        );
+
+    }
+
+    localStorage.setItem(
+        "forgePrograms",
+        JSON.stringify(trainingPrograms)
+    );
+
+    localStorage.setItem(
+        "punttiFiveDayImported",
+        "true"
+    );
+
+    renderCustomPrograms();
+
+    updateProgramSelect();
+
+    updatePresetProgramCard();
+
+    showToast("Viisijakoinen ohjelma lisätty");
+
+}
+
+function updatePresetProgramCard() {
+
+    const imported = localStorage.getItem(
+        "punttiFiveDayImported"
+    ) === "true";
+
+    document.getElementById("presetProgramCard")
+        .hidden = imported;
+
+}
+
+document.getElementById("importPresetProgram")
+    .addEventListener("click", importFiveDayProgram);
+
+updatePresetProgramCard();
+
+//Väliaikainen testi
+
+const missingPresetExercises = [
+    ...new Set(
+        presetFiveDayProgram
+            .flatMap(program => program.exercises)
+            .map(exercise => exercise.name)
+            .filter(name =>
+                !exerciseLibrary.some(
+                    exercise => exercise.name === name
+                )
+            )
+    )
+];
+
+console.log(
+    "Liikepankista puuttuvat liikkeet:",
+    missingPresetExercises
+);
+/* =================================
+   PUNTTI – VIIKKOKALENTERI
+================================= */
+
+
+
+function renderWeeklyCalendar() {
+
+    const weekdays = [
+        { day: 1, short: "MA", name: "Maanantai" },
+        { day: 2, short: "TI", name: "Tiistai" },
+        { day: 3, short: "KE", name: "Keskiviikko" },
+        { day: 4, short: "TO", name: "Torstai" },
+        { day: 5, short: "PE", name: "Perjantai" },
+        { day: 6, short: "LA", name: "Lauantai" },
+        { day: 0, short: "SU", name: "Sunnuntai" }
+    ];
+
+    const container = document.getElementById(
+        "weeklyCalendarDays"
+    );
+
+    const details = document.getElementById(
+        "weeklyCalendarDetails"
+    );
+
+    const today = new Date();
+
+    const monday = new Date(today);
+
+    monday.setDate(
+        today.getDate() - (today.getDay() + 6) % 7
+    );
+
+    container.innerHTML = "";
+    details.innerHTML = "";
+
+    let trainingDays = 0;
+
+    for (const [index, weekday] of weekdays.entries()) {
+
+        const programs = trainingPrograms.filter(
+            program => String(program.day) === String(weekday.day)
+        );
+
+        const hasWorkout = programs.length > 0;
+
+        if (hasWorkout) {
+            trainingDays++;
+        }
+
+        const date = new Date(monday);
+
+        date.setDate(monday.getDate() + index);
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "calendar-day";
+
+        if (hasWorkout) {
+            button.classList.add("has-workout");
+        }
+
+        if (weekday.day === today.getDay()) {
+            button.classList.add("is-today");
+        }
+
+        if (weekday.day === selectedWeekday) {
+            button.classList.add("is-selected");
+        }
+
+        button.setAttribute(
+            "aria-label",
+            weekday.name + ", " +
+            (hasWorkout ? "Treenipäivä" : "Lepopäivä")
+        );
+
+        button.setAttribute(
+            "aria-pressed",
+            String(weekday.day === selectedWeekday)
+        );
+
+        button.innerHTML = `
+            <span class="calendar-day-name">
+                ${weekday.short}
+            </span>
+
+            <i data-lucide="${hasWorkout ? "dumbbell" : "minus"}"></i>
+
+            <span class="calendar-day-date">
+                ${date.getDate()}.
+            </span>
+        `;
+
+        button.addEventListener("click", function() {
+
+            selectedWeekday = weekday.day;
+
+            renderWeeklyCalendar();
+
+        });
+
+        container.appendChild(button);
+
+    }
+
+    document.getElementById(
+        "weeklyTrainingDays"
+    ).textContent = trainingDays + " treenipäivää";
+
+    const selectedDay = weekdays.find(
+        weekday => weekday.day === selectedWeekday
+    );
+
+    const selectedPrograms = trainingPrograms.filter(
+        program => String(program.day) === String(selectedWeekday)
+    );
+
+    const dayLabel = document.createElement("small");
+
+    dayLabel.className = "calendar-detail-day";
+    dayLabel.textContent = selectedDay.name;
+
+    details.appendChild(dayLabel);
+
+    if (selectedPrograms.length === 0) {
+
+        const title = document.createElement("h4");
+
+        title.textContent = "Lepopäivä";
+
+        const info = document.createElement("p");
+
+        info.textContent = "Ei suunniteltua harjoitusta";
+
+        details.appendChild(title);
+        details.appendChild(info);
+
+    } else {
+
+        for (const program of selectedPrograms) {
+
+            const title = document.createElement("h4");
+
+            title.textContent = program.name;
+
+            const totalSets = program.exercises.reduce(
+                (sum, exercise) => sum + Number(exercise.sets),
+                0
+            );
+
+            const info = document.createElement("p");
+
+            info.textContent =
+                program.exercises.length + " liikettä · " +
+                totalSets + " sarjaa";
+
+            details.appendChild(title);
+            details.appendChild(info);
+
+        }
+
+    }
+
+    if (typeof lucide !== "undefined") {
+        lucide.createIcons();
+    }
+
+}
+
+renderWeeklyCalendar();
+
+/* =================================
+   PUNTTI – PÄIVÄN HARJOITUS
+================================= */
+
+function getTodayProgram() {
+
+    const today = new Date().getDay();
+
+    return trainingPrograms.find(program =>
+        String(program.day) === String(today) &&
+        program.exercises.length > 0
+    );
+
+}
+
+function updateTodayWorkout() {
+
+    const program = getTodayProgram();
+
+    const title = document.getElementById(
+        "todayWorkoutTitle"
+    );
+
+    const info = document.getElementById(
+        "todayWorkoutInfo"
+    );
+
+    const label = document.getElementById(
+        "startWorkoutLabel"
+    );
+
+    const freeButton = document.getElementById(
+        "startFreeWorkout"
+    );
+
+    if (program) {
+
+        const totalSets = program.exercises.reduce(
+            (sum, exercise) => sum + Number(exercise.sets),
+            0
+        );
+
+        title.textContent = program.name;
+
+        info.textContent =
+            program.exercises.length + " liikettä · " +
+            totalSets + " sarjaa";
+
+        label.textContent = "Aloita " + program.name;
+
+        freeButton.hidden = false;
+
+    } else {
+
+        title.textContent = "Lepopäivä";
+
+        info.textContent = "Ei suunniteltua harjoitusta";
+
+        label.textContent = "Aloita vapaa treeni";
+
+        freeButton.hidden = true;
+
+    }
+
+}
+
+function startTodayWorkout() {
+
+    if (workoutActive) {
+
+        startWorkout();
+
+        return;
+
+    }
+
+    const program = getTodayProgram();
+
+    if (!program) {
+
+        startFreeWorkout();
+
+        return;
+
+    }
+
+    const programIndex = trainingPrograms.indexOf(program);
+
+    programSelect.value = String(programIndex);
+
+    programSelect.dispatchEvent(
+        new Event("change")
+    );
+
+    const firstExercise = program.exercises[0];
+
+    startWorkout();
+
+    document.getElementById("exerciseInput").value =
+        firstExercise.name;
+
+    document.getElementById("repsInput").value =
+        firstExercise.reps;
+
+    document.getElementById("weightInput").value = "";
+
+    updatePreviousPerformance();
+
+    updateProgressFeedback();
+
+    updateExerciseSetTracker();
+
+}
+
+function startFreeWorkout() {
+
+    if (workoutActive) {
+
+        startWorkout();
+
+        return;
+
+    }
+
+    programSelect.value = "";
+
+    programSelect.dispatchEvent(
+        new Event("change")
+    );
+
+    startWorkout();
+
+    document.getElementById("exerciseInput").value = "";
+
+    document.getElementById("weightInput").value = "";
+
+    document.getElementById("repsInput").value = "";
+
+    updatePreviousPerformance();
+
+    updateProgressFeedback();
+
+    updateExerciseSetTracker();
+
+}
+
+document.getElementById("startFreeWorkout")
+    .addEventListener("click", startFreeWorkout);
+
+updateTodayWorkout();
+
+/* =================================
+   PUNTTI – AUTOMAATTINEN SARJASEURANTA
+================================= */
+
+
+function updateExerciseSetTracker() {
+
+    handleExerciseChange();
+
+    const tracker = document.getElementById(
+        "exerciseSetTracker"
+    );
+
+    tracker.hidden = true;
+
+    if (!workoutActive || !activeProgram) {
+        return;
+    }
+
+    const program = activeProgram;
+
+    const exerciseName = document.getElementById(
+        "exerciseInput"
+    ).value;
+
+    function countSets(exercise) {
+
+        return activeWorkoutEntries.filter(
+            entry => entry.exercise === exercise.name
+        ).length;
+
+    }
+
+    const nextExercise = program.exercises.find(
+        exercise => countSets(exercise) < Number(exercise.sets)
+    );
+
+    const selectedExercise = program.exercises.find(
+        exercise => exercise.name === exerciseName
+    );
+
+    const exercise =
+        selectedExercise ||
+        nextExercise ||
+        program.exercises[program.exercises.length - 1];
+
+    if (!exercise) {
+        return;
+    }
+
+    const exerciseIndex = program.exercises.indexOf(exercise);
+
+    const targetSets = Number(exercise.sets);
+
+    const completedSets = countSets(exercise);
+
+    const totalSets = program.exercises.reduce(
+        (sum, item) => sum + Number(item.sets), 0
+    );
+
+    const completedTotal = program.exercises.reduce(
+        (sum, item) => sum + Math.min(
+            countSets(item), Number(item.sets)
+        ), 0
+    );
+
+    tracker.hidden = false;
+
+    document.getElementById(
+        "trackerExercisePosition"
+    ).textContent =
+        program.name + " · " +
+        completedTotal + "/" + totalSets + " sarjaa";
+
+    document.getElementById(
+        "trackerExerciseName"
+    ).textContent = exercise.name;
+
+    document.getElementById(
+        "trackerExerciseTarget"
+    ).textContent =
+        "Liike " + (exerciseIndex + 1) +
+        "/" + program.exercises.length +
+        " · " + targetSets + " × " +
+        formatProgramReps(exercise);
+
+    const count = document.getElementById(
+        "trackerSetCount"
+    );
+
+    count.textContent = completedSets + "/" + targetSets;
+
+    count.classList.toggle(
+        "completed",
+        completedSets >= targetSets
+    );
+
+    const progress = document.getElementById(
+        "trackerSetProgress"
+    );
+
+    progress.innerHTML = "";
+
+    for (let i = 0; i < targetSets; i++) {
+
+        const segment = document.createElement("span");
+
+        segment.className = "set-progress-segment";
+
+        if (i < completedSets) {
+            segment.classList.add("completed");
+        }
+
+        progress.appendChild(segment);
+
+    }
+
+    const message = document.getElementById(
+        "trackerSetMessage"
+    );
+
+    if (!nextExercise) {
+
+        message.textContent = "Ohjelma suoritettu!";
+        message.classList.add("completed");
+
+    } else if (!selectedExercise) {
+
+        message.textContent = "Ohjelman ulkopuolinen liike";
+        message.classList.remove("completed");
+
+    } else if (completedSets >= targetSets) {
+
+        message.textContent = "Kaikki sarjat suoritettu";
+        message.classList.add("completed");
+
+    } else {
+
+        message.textContent =
+            "Seuraavaksi sarja " +
+            (completedSets + 1) + "/" + targetSets;
+
+        message.classList.remove("completed");
+
+    }
+
+    document.getElementById("resumeProgram").hidden =
+        !nextExercise ||
+        (
+            selectedExercise === exercise &&
+            completedSets < targetSets
+        );
+
+}
+
+
+document.getElementById("exerciseInput")
+    .addEventListener("input", updateExerciseSetTracker);
+
+programSelect.addEventListener(
+    "change",
+    updateExerciseSetTracker
+);
+
+updateExerciseSetTracker();
+
+/* =================================
+   PUNTTI – AUTOMAATTINEN LIIKKEENVAIHTO
+================================= */
+
+function advanceToNextExercise() {
+
+    if (!workoutActive || !activeProgram) {
+    return;
+}
+
+const program = activeProgram;
+
+    if (!program) {
+        return;
+    }
+
+    const exerciseInput = document.getElementById(
+        "exerciseInput"
+    );
+
+    const currentIndex = program.exercises.findIndex(
+        exercise => exercise.name === exerciseInput.value
+    );
+
+    if (currentIndex === -1) {
+        return;
+    }
+
+    const currentExercise = program.exercises[currentIndex];
+
+    const completedSets = activeWorkoutEntries.filter(
+        entry => entry.exercise === currentExercise.name
+    ).length;
+
+    if (completedSets !== Number(currentExercise.sets)) {
+        return;
+    }
+
+    const allCompleted = program.exercises.every(
+        exercise => activeWorkoutEntries.filter(
+            entry => entry.exercise === exercise.name
+        ).length >= Number(exercise.sets)
+    );
+
+    if (allCompleted) {
+
+        showToast("Kaikki ohjelman sarjat suoritettu!");
+
+        return;
+
+    }
+
+    const orderedExercises = [
+        ...program.exercises.slice(currentIndex + 1),
+        ...program.exercises.slice(0, currentIndex)
+    ];
+
+    const nextExercise = orderedExercises.find(
+        exercise => activeWorkoutEntries.filter(
+            entry => entry.exercise === exercise.name
+        ).length < Number(exercise.sets)
+    );
+
+    if (!nextExercise) {
+        return;
+    }
+
+    exerciseInput.value = nextExercise.name;
+
+    document.getElementById("repsInput").value =
+        nextExercise.reps;
+
+    document.getElementById("weightInput").value = "";
+
+    updatePreviousPerformance();
+
+    updateProgressFeedback();
+
+    updateExerciseSetTracker();
+
+    showToast("Seuraava liike: " + nextExercise.name);
+
+}
+
+function handleExerciseChange() {
+
+    const exercise = document.getElementById(
+        "exerciseInput"
+    ).value;
+
+    if (exercise !== lastSelectedExercise) {
+
+        document.getElementById("weightInput").value = "";
+
+        lastSelectedExercise = exercise;
+
+    }
+
+}
+
+document.getElementById("resumeProgram")
+    .addEventListener("click", function() {
+
+        if (!workoutActive || !activeProgram) {
+            return;
+        }
+
+        const nextExercise = activeProgram.exercises.find(
+            exercise => activeWorkoutEntries.filter(
+                entry => entry.exercise === exercise.name
+            ).length < Number(exercise.sets)
+        );
+
+        if (!nextExercise) {
+            return;
+        }
+
+        document.getElementById("exerciseInput").value =
+            nextExercise.name;
+
+        document.getElementById("repsInput").value =
+            nextExercise.reps;
+
+        handleExerciseChange();
+
+        updatePreviousPerformance();
+
+        updateProgressFeedback();
+
+        updateExerciseSetTracker();
+
+    });
