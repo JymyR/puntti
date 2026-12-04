@@ -1,3 +1,17 @@
+let completionShown = false;
+// Vanhojen tallennusten yhteensopivuus. Uusia tietoja ei ylikirjoiteta.
+function migrateLegacyStorage() {
+    for (const suffix of ["Sessions", "Workouts", "Programs"]) {
+        const oldKey = "forge" + suffix;
+        const newKey = "puntti" + suffix;
+        const oldValue = localStorage.getItem(oldKey);
+        if (localStorage.getItem(newKey) === null && oldValue !== null) {
+            localStorage.setItem(newKey, oldValue);
+        }
+    }
+}
+migrateLegacyStorage();
+
 let selectedWeekday = new Date().getDay();
 
 const activeWorkoutEntries = [];
@@ -16,13 +30,18 @@ let workoutInterval = null;
 let sessionStartTime = null;
 
 const workoutSessions =
-    JSON.parse(localStorage.getItem("forgeSessions")) || [];
+    JSON.parse(localStorage.getItem("punttiSessions")) || [];
 
 function startWorkout() {
 
     if (!workoutActive) {
 
+        applyDefaultRest();
+
         workoutActive = true;
+        completionShown = false;
+        document.getElementById("activeWorkoutPanel").hidden = false;
+        document.getElementById("trainingReady").hidden = true;
         activeProgram = programSelect.value !== ""
     ? JSON.parse(JSON.stringify(
         trainingPrograms[Number(programSelect.value)]
@@ -67,21 +86,7 @@ const button = document.getElementById("startWorkout");
 
 button.addEventListener("click", startTodayWorkout);
 
-const exerciseName = "Penkkipunnerrus";
-
-const trainingWeight = 85;
-
-const trainingReps = 6;
-
-const trainingSets = 3;
-
-const totalVolume = trainingWeight * trainingReps * trainingSets;
-
-console.log("Exercise:", exerciseName);
-
-console.log("Total volume:", totalVolume, "kg");
-
-const workoutEntries = JSON.parse(localStorage.getItem("forgeWorkouts")) || [];
+const workoutEntries = JSON.parse(localStorage.getItem("punttiWorkouts")) || [];
 
 const workoutForm = document.getElementById("workoutForm");
 
@@ -98,6 +103,7 @@ workoutForm.addEventListener("submit", function(event) {
     const volume = weight * reps;
 
     const workout = {
+    sessionId: workoutActive ? sessionStartTime : null,
     exercise: exercise,
     weight: weight,
     reps: reps,
@@ -130,85 +136,127 @@ workoutForm.addEventListener("submit", function(event) {
     startRestTimer();
 }
 
-    localStorage.setItem("forgeWorkouts", JSON.stringify(workoutEntries));
+    localStorage.setItem("punttiWorkouts", JSON.stringify(workoutEntries));
 
     renderWorkoutHistory();
     updateStats();
 
-    console.log(workoutEntries);
 
 const result = document.getElementById("resultMessage");
 
 result.textContent = exercise + ": " + weight + " kg × " + reps + " reps = " + volume + " kg";
 
 advanceToNextExercise();
+saveActiveWorkout();
 
 });
 
 function renderWorkoutHistory() {
-
     const history = document.getElementById("workoutHistory");
+
+    // Muistetaan avoinna olevat liikkeet
+    const openGroups = new Set(
+        [...history.querySelectorAll(".history-group[open]")]
+            .map(group => group.dataset.exercise)
+    );
 
     history.innerHTML = "";
 
-    for (
-        let i = workoutEntries.length - 1;
-         i >= 0;
-          i--
-    
-    )   {
+    const groups = new Map();
 
+    // Ryhmitellään sarjat liikkeen mukaan
+    for (let i = workoutEntries.length - 1; i >= 0; i--) {
         const workout = workoutEntries[i];
 
-        const entry = document.createElement("div");
-        entry.className = "workout-entry";
+        if (!groups.has(workout.exercise)) {
+            groups.set(workout.exercise, []);
+        }
 
-        const info = document.createElement("span");
-
-        info.textContent = workout.exercise + " – " +
-            workout.weight + " kg × " +
-            workout.reps + " toistoa";
-        
-        const dateText = document.createElement("small");
-
-if (workout.date) {
-
-    dateText.textContent =
-        new Date(workout.date).toLocaleDateString("fi-FI");
-
-} else {
-
-    dateText.textContent = "Ei päivämäärää";
-
-}
-
-dateText.className = "workout-date";
-
-        const deleteButton = document.createElement("button");
-
-        deleteButton.textContent = "Poista";
-        deleteButton.className = "delete-button";
-
-        deleteButton.addEventListener("click", function() {
-
-            deleteWorkout(i);
-
+        groups.get(workout.exercise).push({
+            workout: workout,
+            index: i
         });
+    }
 
-        const details = document.createElement("div");
+    if (groups.size === 0) {
+        history.textContent = "Ei tallennettuja sarjoja.";
+        return;
+    }
 
-details.appendChild(info);
-details.appendChild(dateText);
+    // Järjestetään liikkeet aakkosjärjestykseen
+    const sortedGroups = [...groups.entries()].sort(
+        (a, b) => a[0].localeCompare(b[0], "fi")
+    );
 
-entry.appendChild(details);
-entry.appendChild(deleteButton);
+    for (const [exercise, entries] of sortedGroups) {
+        const group = document.createElement("details");
+        group.className = "history-group";
+        group.dataset.exercise = exercise;
+        group.open = openGroups.has(exercise);
 
-        history.appendChild(entry);
+        const summary = document.createElement("summary");
 
+        const title = document.createElement("div");
+        title.className = "history-group-title";
+
+        const name = document.createElement("strong");
+        name.textContent = exercise;
+
+        const count = document.createElement("small");
+        count.textContent = entries.length + " sarjaa";
+
+        title.append(name, count);
+        summary.append(title);
+        group.append(summary);
+
+        let previousDate = "";
+
+        for (const item of entries) {
+            const workout = item.workout;
+
+            const date = workout.date
+                ? new Date(workout.date).toLocaleDateString("fi-FI")
+                : "Ei päivämäärää";
+
+            if (date !== previousDate) {
+                const dateHeading = document.createElement("div");
+                dateHeading.className = "history-date-heading";
+                dateHeading.textContent = date;
+
+                group.append(dateHeading);
+                previousDate = date;
+            }
+
+            const entry = document.createElement("div");
+            entry.className = "history-set-row";
+
+            const info = document.createElement("span");
+            info.textContent =
+                workout.weight + " kg × " +
+                workout.reps + " toistoa";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Poista";
+            deleteButton.className = "delete-button";
+
+            deleteButton.addEventListener("click", function() {
+                deleteWorkout(item.index);
+            });
+
+            entry.append(info, deleteButton);
+            group.append(entry);
+        }
+
+        history.append(group);
     }
 }
 
 function updateStats() {
+
+    if (!document.getElementById("weeklyGoalSetting").value) {
+    return;
+}
 
     let volumeSum = 0;
     let repsSum = 0;
@@ -244,8 +292,7 @@ if (workoutEntries.length > 0) {
     lastWorkout.textContent = "Ei harjoituksia";
 
 }
-document.getElementById("weeklyWorkouts").textContent =
-    getWeeklyWorkouts();
+updateWeeklyGoal();
 
 renderPersonalRecords();
 
@@ -258,7 +305,7 @@ function deleteWorkout(index) {
 
     workoutEntries.splice(index, 1);
 
-    localStorage.setItem("forgeWorkouts",
+    localStorage.setItem("punttiWorkouts",
         JSON.stringify(workoutEntries));
     
     renderWorkoutHistory();
@@ -300,7 +347,7 @@ function deleteWorkout(index) {
 }     
       
 const trainingPrograms =
-    JSON.parse(localStorage.getItem("forgePrograms")) || [
+    JSON.parse(localStorage.getItem("punttiPrograms")) || [
 
     {
         name: "Ylävartalo",
@@ -322,6 +369,71 @@ const trainingPrograms =
 
 ];
 
+// Ohjelmakokonaisuudet: harjoitukset säilyvät alkuperäisessä taulukossa.
+const programGroups = JSON.parse(localStorage.getItem("punttiProgramGroups")) || [];
+let activeGroupId = localStorage.getItem("punttiActiveGroup") || "";
+const openProgramGroups = new Set();
+function saveProgramGroups() {
+    localStorage.setItem("punttiProgramGroups", JSON.stringify(programGroups));
+    localStorage.setItem("punttiActiveGroup", activeGroupId);
+    localStorage.setItem("punttiPrograms", JSON.stringify(trainingPrograms));
+}
+function createProgramGroup(name) {
+    const group = {id: Date.now().toString(36) + Math.random().toString(36).slice(2), name};
+    programGroups.push(group);
+    return group;
+}
+function scheduledPrograms() {
+    return trainingPrograms.filter(p => (p.groupId || "") === activeGroupId);
+}
+function migrateProgramGroups() {
+    if (localStorage.getItem("punttiProgramGroups") !== null) return;
+    const expected = [["Upper",1],["Lower A",2],["Push",3],["Pull",5],["Lower B",6]];
+    const matches = expected.map(([name,day]) => trainingPrograms.filter(p => p.name === name && String(p.day) === String(day)));
+    if (matches.every(m => m.length === 1)) {
+        const group = createProgramGroup("5-jakoinen – Voima ja massa");
+        matches.forEach(m => m[0].groupId = group.id);
+        activeGroupId = group.id;
+        openProgramGroups.add(group.id);
+    }
+    saveProgramGroups();
+}
+migrateProgramGroups();
+function fillGroupSelect(select, value) {
+    select.replaceChildren(new Option("Erilliset harjoitukset", ""));
+    for (const group of programGroups) select.add(new Option(group.name, group.id));
+    select.value = value || "";
+}
+function renderGroupControls() {
+    fillGroupSelect(document.getElementById("activeProgramGroup"), activeGroupId);
+    const editor = document.getElementById("programGroup");
+    fillGroupSelect(editor, editor.value);
+}
+function makeGroupCard(group) {
+    const id = group.id;
+    const card = document.createElement("details");
+    card.className = "program-group-card";
+    card.open = openProgramGroups.has(id);
+    card.addEventListener("toggle", () => { if(card.open) openProgramGroups.add(id); else openProgramGroups.delete(id); });
+    const summary = document.createElement("summary");
+    const title = document.createElement("strong"); title.textContent = group.name;
+    const members = trainingPrograms.filter(p => (p.groupId || "") === id);
+    const info = document.createElement("small");
+    info.textContent = members.length + " treeniä · " + members.reduce((n,p)=>n+p.exercises.reduce((a,e)=>a+Number(e.sets),0),0) + " sarjaa";
+    summary.append(title, info); if(activeGroupId === id){const badge=document.createElement("small");badge.className="group-active";badge.textContent="● Aktiivinen ohjelma";summary.append(badge);} card.append(summary);
+    if(id) {
+        const actions = document.createElement("div"); actions.className = "program-actions";
+        const rename = document.createElement("button"); rename.className = "secondary-button"; rename.textContent = "Muokkaa kokonaisuutta";
+        rename.onclick = () => openGroupBuilder(group);
+        const remove = document.createElement("button"); remove.className = "secondary-button"; remove.textContent = "Pura ryhmä";
+        remove.onclick = () => { if(!confirm("Puretaanko ryhmä? Treenit säilyvät erillisinä.")) return; trainingPrograms.forEach(p=>{if(p.groupId===id) delete p.groupId;}); programGroups.splice(programGroups.indexOf(group),1); if(activeGroupId===id) activeGroupId=""; saveProgramGroups();renderCustomPrograms();updateProgramSelect(); };
+        actions.append(rename,remove); card.append(actions);
+    }
+    return card;
+}
+document.getElementById("activeProgramGroup").addEventListener("change", function(){activeGroupId=this.value;openProgramGroups.add(activeGroupId);saveProgramGroups();renderCustomPrograms();});
+document.getElementById("newProgramGroup").addEventListener("click", () => openGroupBuilder());
+
 const programSelect = document.getElementById("programSelect");
 
 function updateProgramSelect() {
@@ -337,7 +449,7 @@ function updateProgramSelect() {
 
         option.value = i;
 
-        option.textContent = trainingPrograms[i].name;
+        option.textContent = trainingPrograms[i].name + (programGroups.find(g => g.id === trainingPrograms[i].groupId) ? " · " + programGroups.find(g => g.id === trainingPrograms[i].groupId).name : "");
 
         programSelect.appendChild(option);
 
@@ -720,6 +832,10 @@ function renderPersonalRecords() {
         const entry = document.createElement("div");
 
         entry.className = "record-card";
+        if(!name.toLowerCase().includes(document.getElementById("recordSearch").value.toLowerCase())) continue;
+        const muscle=document.getElementById("recordMuscle").value;
+        if(muscle && !exerciseLibrary.some(e=>e.name===name&&e.muscle===muscle))continue;
+        entry.tabIndex=0; entry.setAttribute("role","button"); const open=()=>{document.getElementById("progressExercise").value=name;renderProgressChart();document.getElementById("progressChart").scrollIntoView({block:"center"});};entry.onclick=open;entry.onkeydown=e=>{if(e.key==="Enter")open();};
 
         const heading = document.createElement("h3");
         heading.textContent = name;
@@ -779,93 +895,15 @@ function updateProgressOptions() {
 
 }
 
-function renderProgressChart() {
-
-    const exercise = document
-        .getElementById("progressExercise").value;
-
-    if (progressChart) {
-
-        progressChart.destroy();
-        progressChart = null;
-
-    }
-
-    if (exercise === "") {
-        return;
-    }
-
-    const entries = workoutEntries.filter(function(workout) {
-
-        return workout.exercise === exercise;
-
-    });
-
-    const labels = entries.map(function(workout, index) {
-
-        if (workout.date) {
-
-            return new Date(workout.date)
-                .toLocaleDateString("fi-FI");
-
-        }
-
-        return "Sarja " + (index + 1);
-
-    });
-
-    const weights = entries.map(function(workout) {
-
-        return workout.weight;
-
-    });
-
-    const estimatedMaxes = entries.map(function(workout) {
-
-        return calculateOneRepMax(
-            workout.weight, workout.reps
-        );
-
-    });
-
-    progressChart = new Chart(
-        document.getElementById("progressChart"),
-        {
-            type: "line",
-
-            data: {
-                labels: labels,
-
-                datasets: [
-                    {
-                        label: "Paino (kg)",
-                        data: weights,
-                        borderColor: "#ef3338",
-                        tension: 0.3
-                    },
-                    {
-                        label: "Arvioitu 1RM (kg)",
-                        data: estimatedMaxes,
-                        borderColor: "#9298a5",
-                        tension: 0.3
-                    }
-                ]
-            },
-
-            options: {
-                responsive: true,
-
-                scales: {
-                    y: {
-                        beginAtZero: false
-                    }
-                }
-            }
-        }
-    );
-
+function renderProgressChart(){
+ const name=document.getElementById("progressExercise").value, days=Number(document.getElementById("progressPeriod").value), metric=document.getElementById("progressMetric").value;
+ if(progressChart){progressChart.destroy();progressChart=null;}
+ const groups=new Map();
+ for(const w of workoutEntries){if(w.exercise!==name||!w.date|| (days&&Date.parse(w.date)<Date.now()-days*86400000))continue; const key=w.sessionId||new Date(w.date).toLocaleDateString("fi-FI");const g=groups.get(key)||{date:w.date,weight:0,max:0,volume:0};g.weight=Math.max(g.weight,w.weight);g.max=Math.max(g.max,calculateOneRepMax(w.weight,w.reps));g.volume+=w.volume;groups.set(key,g);}
+ const data=[...groups.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)); const values=data.map(x=>Math.round(x[metric]*10)/10);const delta=values.length>1?values.at(-1)-values[0]:0;
+ document.getElementById("progressDelta").textContent=data.length?`${data.length} harjoituskertaa · muutos ${delta>=0?"+":""}${delta.toFixed(1)} kg${values[0]?" ("+(delta/values[0]*100).toFixed(1)+" %)":""}`:"Ei tuloksia valitulla aikavälillä";
+ const cards=document.getElementById("progressCards");cards.replaceChildren();for(const [label,value] of [["Suurin paino",data.length?Math.max(...data.map(x=>x.weight))+" kg":"–"],["Arvioitu 1RM",data.length?Math.round(Math.max(...data.map(x=>x.max)))+" kg":"–"],["Harjoituskerrat",data.length],["Viimeisin volyymi",data.length?data.at(-1).volume+" kg":"–"]]){const card=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=value;card.append(l,v);cards.append(card);}if(!data.length)return;progressChart=new Chart(document.getElementById("progressChart"),{type:"line",data:{labels:data.map(x=>new Date(x.date).toLocaleDateString("fi-FI")),datasets:[{label:{weight:"Paino (kg)",max:"1RM (kg)",volume:"Volyymi (kg)"}[metric],data:values,borderColor:"#e53935",backgroundColor:"rgba(229, 57, 53,.13)",fill:true,pointRadius:3,borderWidth:3,tension:0}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false}}}});
 }
-
 document.getElementById("progressExercise")
     .addEventListener("change", renderProgressChart);
 
@@ -873,6 +911,10 @@ updateProgressOptions();
 renderProgressChart();
 
 function showPage(pageId) {
+
+    if (pageId === "dashboard") {
+    updateTodayWorkout();
+}
 
     const pages = document.querySelectorAll(".page");
 
@@ -949,7 +991,12 @@ function finishWorkout() {
         return;
     }
 
-    workoutActive = false;
+workoutActive = false;
+
+localStorage.removeItem("punttiActiveWorkout");
+
+const completedProgram = activeProgram;
+    const completedPlan = !!completedProgram && completedProgram.exercises.every(e => activeWorkoutEntries.filter(x=>x.exercise===e.name).length>=Number(e.sets));
     activeProgram = null;
     updateExerciseSetTracker();
     document.getElementById(
@@ -971,7 +1018,12 @@ function finishWorkout() {
 
     showWorkoutSummary();
 
-    saveWorkoutSession();
+    saveWorkoutSession(completedProgram, completedPlan);
+
+updateTodayWorkout();
+    refreshTrainingReady();
+    renderWeeklyCalendar();
+    renderActivityCalendar();
 
     renderWorkoutDiary();
 
@@ -1011,100 +1063,108 @@ document.getElementById("finishWorkout")
     });
 
 
-let restDuration = 120;
+/* 56A – Käyttäjän asetukset */
 
-let restRemaining = 120;
+function loadSettings() {
+
+    const defaults = {
+        defaultRest: 120,
+        restSound: true,
+        weeklyGoal: 5
+    };
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("punttiSettings")
+        );
+
+        return {
+            defaultRest: [60, 90, 120, 180]
+                .includes(saved?.defaultRest)
+                ? saved.defaultRest
+                : defaults.defaultRest,
+
+            restSound: typeof saved?.restSound === "boolean"
+                ? saved.restSound
+                : defaults.restSound,
+
+            weeklyGoal: Number.isInteger(saved?.weeklyGoal)
+                && saved.weeklyGoal >= 1
+                && saved.weeklyGoal <= 7
+                ? saved.weeklyGoal
+                : defaults.weeklyGoal
+        };
+
+    } catch {
+        return defaults;
+    }
+}
+
+const appSettings = loadSettings();
+
+let restDuration = appSettings.defaultRest;
+
+let restRemaining = restDuration;
 
 let restInterval = null;
 
 let restEndTime = null;
 
 function updateRestDisplay() {
-
-    const minutes = Math.floor(restRemaining / 60);
-
-    const seconds = restRemaining % 60;
-
-    document.getElementById("restTimer").textContent =
-        String(minutes).padStart(2, "0") + ":" +
-        String(seconds).padStart(2, "0");
-
+ const m=Math.floor(restRemaining/60), sec=restRemaining%60;
+ document.getElementById("restTimer").textContent=String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+ document.getElementById("restTotal").textContent="/ "+String(Math.floor(restDuration/60)).padStart(2,"0")+":"+String(restDuration%60).padStart(2,"0");
+ const ring=document.getElementById("restRing"); ring.style.setProperty("--fraction", Math.min(1,restRemaining/restDuration)*100+"%"); ring.style.setProperty("--ring",restRemaining<=15?"#f59e0b":"#22c55e");
+ document.getElementById("startRest").textContent=restInterval?"Tauko":restRemaining>0&&restRemaining<restDuration?"Jatka":"Käynnistä";
 }
+function restTick() {
 
-function startRestTimer() {
+    if (!restInterval) return;
 
-    clearInterval(restInterval);
+    restRemaining = Math.max(
+        0,
+        Math.ceil((restEndTime - Date.now()) / 1000)
+    );
 
-    restRemaining = restDuration;
+    if (!restRemaining) {
 
-    restEndTime = Date.now() + restDuration * 1000;
+        clearInterval(restInterval);
+        restInterval = null;
+
+        showToast("Palautus valmis");
+
+        if (appSettings.restSound) {
+
+            try {
+
+                const a = new (
+                    window.AudioContext ||
+                    window.webkitAudioContext
+                )();
+
+                const o = a.createOscillator();
+
+                o.connect(a.destination);
+                o.start();
+                o.stop(a.currentTime + 0.18);
+
+                o.onended = () => a.close();
+
+            } catch (error) {
+                console.warn("Palautusääni ei toimi", error);
+            }
+        }
+    }
 
     updateRestDisplay();
-
-    restInterval = setInterval(function() {
-
-        restRemaining = Math.max(
-            0,
-            Math.ceil((restEndTime - Date.now()) / 1000)
-        );
-
-        updateRestDisplay();
-
-        if (restRemaining === 0) {
-
-            clearInterval(restInterval);
-
-            restInterval = null;
-
-            document.getElementById("restTimer").textContent =
-                "Valmis!";
-
-        }
-
-    }, 1000);
-
 }
-
-const restButtons = document.querySelectorAll(".rest-controls .rest-button");
-
-for (const restButton of restButtons) {
-
-    restButton.addEventListener("click", function() {
-
-        clearInterval(restInterval);
-
-        restInterval = null;
-
-        restDuration = Number(restButton.dataset.seconds);
-
-        restRemaining = restDuration;
-
-        updateRestDisplay();
-
-        for (const button of restButtons) {
-
-            button.classList.remove("active");
-
-        }
-
-        restButton.classList.add("active");
-
-    });
-
-}
-
-document.getElementById("startRest")
-    .addEventListener("click", startRestTimer);
-
-document.getElementById("stopRest")
-    .addEventListener("click", function() {
-
-        clearInterval(restInterval);
-
-        restInterval = null;
-
-    });
-
+function runRest(){clearInterval(restInterval);restEndTime=Date.now()+restRemaining*1000;restInterval=setInterval(restTick,250);updateRestDisplay();}
+function startRestTimer(){restRemaining=restDuration;runRest();}
+document.getElementById("restChoice").onchange=e=>{restDuration=Number(e.target.value);if(!restInterval){restRemaining=restDuration;updateRestDisplay();}};
+document.getElementById("startRest").onclick=()=>{if(restInterval){restTick();clearInterval(restInterval);restInterval=null;updateRestDisplay();}else{if(!restRemaining)restRemaining=restDuration;runRest();}};
+document.getElementById("stopRest").onclick=()=>{clearInterval(restInterval);restInterval=null;restRemaining=0;updateRestDisplay();};
+document.getElementById("restExtra").onclick=()=>{restRemaining+=30;if(restInterval)runRest();else updateRestDisplay();};
+document.addEventListener("visibilitychange",restTick);
     renderWorkoutHistory();
 updateStats();
 
@@ -1188,7 +1248,7 @@ function showWorkoutSummary() {
 
 }
 
-function saveWorkoutSession() {
+function saveWorkoutSession(program, completedPlan) {
 
     if (activeWorkoutEntries.length === 0) {
         return;
@@ -1209,7 +1269,9 @@ function saveWorkoutSession() {
     const session = {
 
         id: Date.now(),
-
+        programName: program?.name || null,
+        programGroup: program?.groupId || "",
+        completedPlan,
         date: new Date().toISOString(),
 
         duration: duration,
@@ -1227,7 +1289,7 @@ function saveWorkoutSession() {
     workoutSessions.push(session);
 
     localStorage.setItem(
-        "forgeSessions",
+        "punttiSessions",
         JSON.stringify(workoutSessions)
     );
 
@@ -1252,6 +1314,72 @@ function formatDuration(seconds) {
     return minutes + " min " +
         remainingSeconds + " s";
 
+}
+
+function deleteWorkoutSession(index) {
+
+    if (workoutActive) {
+        showToast("Lopeta ensin aktiivinen harjoitus");
+        return;
+    }
+
+    const session = workoutSessions[index];
+
+    if (!session) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "Haluatko varmasti poistaa tämän harjoituksen " +
+        "ja siihen kuuluvat sarjat? " +
+        "Poistoa ei voi peruuttaa."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    for (const exercise of session.exercises) {
+
+        const entryIndex = workoutEntries.findIndex(function(entry) {
+            return entry.date === exercise.date &&
+                entry.exercise === exercise.exercise &&
+                entry.weight === exercise.weight &&
+                entry.reps === exercise.reps &&
+                entry.sessionId === exercise.sessionId;
+        });
+
+        if (entryIndex !== -1) {
+            workoutEntries.splice(entryIndex, 1);
+        }
+    }
+
+    workoutSessions.splice(index, 1);
+
+    localStorage.setItem(
+        "punttiSessions",
+        JSON.stringify(workoutSessions)
+    );
+
+    localStorage.setItem(
+        "punttiWorkouts",
+        JSON.stringify(workoutEntries)
+    );
+
+    renderWorkoutDiary();
+    renderWorkoutHistory();
+
+    updateStats();
+    updateWeeklyAnalytics();
+    renderWeeklyVolumeChart();
+
+    renderWeeklyCalendar();
+    renderActivityCalendar();
+
+    updatePreviousPerformance();
+    updateProgressFeedback();
+
+    showToast("Harjoitus poistettu");
 }
 
 function renderWorkoutDiary() {
@@ -1343,6 +1471,17 @@ function renderWorkoutDiary() {
         }
 
         card.appendChild(exercises);
+        const deleteSessionButton = document.createElement("button");
+
+deleteSessionButton.type = "button";
+deleteSessionButton.className = "delete-session-button";
+deleteSessionButton.textContent = "Poista harjoitus";
+
+deleteSessionButton.addEventListener("click", function() {
+    deleteWorkoutSession(i);
+});
+
+card.appendChild(deleteSessionButton);
 
         diary.appendChild(card);
 
@@ -1360,6 +1499,8 @@ const programEditor =
 function openProgramEditor() {
 
     editingProgramIndex = null;
+    fillGroupSelect(document.getElementById("programGroup"), "");
+    document.getElementById("groupBuilder").hidden = true;
 
     document.getElementById("programName").value = "";
 
@@ -1538,6 +1679,7 @@ repsMax: Number(
     name: name,
 
     day: document.getElementById("programDay").value,
+    groupId: document.getElementById("programGroup").value,
 
     exercises: exercises
 
@@ -1554,7 +1696,7 @@ repsMax: Number(
     }
 
     localStorage.setItem(
-        "forgePrograms",
+        "punttiPrograms",
         JSON.stringify(trainingPrograms)
     );
 
@@ -1594,6 +1736,13 @@ document.getElementById("cancelProgram")
     );
 
     list.innerHTML = "";
+    renderGroupControls();
+    const cards = new Map();
+    for (const group of [...programGroups, {id:"",name:"Erilliset harjoitukset"}]) {
+        const card = makeGroupCard(group);
+        cards.set(group.id, card);
+        list.appendChild(card);
+    }
 
     for (let i = 0; i < trainingPrograms.length; i++) {
 
@@ -1630,9 +1779,8 @@ const dayName =
         ? weekdays[Number(program.day)]
         : "";
 
-heading.textContent = dayName
-    ? dayName + " – " + program.name
-    : program.name;
+heading.textContent = program.name;
+        const dayBadge=document.createElement("span"); dayBadge.className="day-badge";dayBadge.textContent=dayName?dayName.slice(0,2).toUpperCase():"–";summary.append(dayBadge);
 
         const info = document.createElement("small");
 
@@ -1691,17 +1839,19 @@ heading.textContent = dayName
 
         card.appendChild(controls);
 
-        list.appendChild(card);
+        (cards.get(program.groupId || "") || cards.get("")).appendChild(card);
 
     }
 
 }
 
 function editProgram(index) {
+    document.getElementById("groupBuilder").hidden = true;
 
     editingProgramIndex = index;
 
     const program = trainingPrograms[index];
+    fillGroupSelect(document.getElementById("programGroup"), program.groupId);
 
     document.getElementById("programDay").value =
     program.day ?? "";
@@ -1741,7 +1891,7 @@ function deleteProgram(index) {
     trainingPrograms.splice(index, 1);
 
     localStorage.setItem(
-        "forgePrograms",
+        "punttiPrograms",
         JSON.stringify(trainingPrograms)
     );
 
@@ -2017,9 +2167,7 @@ function getSessionsForWeek(offset = 0) {
 
 function updateWeeklyAnalytics() {
 
-    const sessions = getSessionsForWeek(
-        selectedWeekOffset
-    );
+    const sessions = periodSessions();
 
     const range = getWeekRange(selectedWeekOffset);
 
@@ -2071,6 +2219,7 @@ function updateWeeklyAnalytics() {
         selectedWeekOffset === 0;
 
     renderMuscleAnalytics();
+    renderStatsComparison(sessions);
 
 }
 
@@ -2160,9 +2309,7 @@ function renderMuscleAnalytics() {
         "muscleAnalytics"
     );
 
-    const sessions = getSessionsForWeek(
-        selectedWeekOffset
-    );
+    const sessions = periodSessions();
 
     const stats = getMuscleGroupStats(sessions);
 
@@ -2252,7 +2399,7 @@ function getWeeklyVolumeData() {
 }
 function renderWeeklyVolumeChart() {
 
-    const data = getWeeklyVolumeData();
+    const data = periodVolumeData();
 
     const canvas = document.getElementById(
         "weeklyVolumeChart"
@@ -2282,8 +2429,8 @@ function renderWeeklyVolumeChart() {
                     function(volume, index) {
 
                         return index === 7
-                            ? "#ef4444"
-                            : "#92383e";
+                            ? "#e53935"
+                            : "#923835";
 
                     }
                 ),
@@ -2313,7 +2460,7 @@ function renderWeeklyVolumeChart() {
                 x: {
 
                     ticks: {
-                        color: "#9298a5"
+                        color: "#999999"
                     },
 
                     grid: {
@@ -2327,11 +2474,11 @@ function renderWeeklyVolumeChart() {
                     beginAtZero: true,
 
                     ticks: {
-                        color: "#9298a5"
+                        color: "#999999"
                     },
 
                     grid: {
-                        color: "#30343d"
+                        color: "#303030"
                     }
 
                 }
@@ -2662,7 +2809,7 @@ const correctedProgramExercises =
 if (correctedProgramExercises > 0) {
 
     localStorage.setItem(
-        "forgePrograms",
+        "punttiPrograms",
         JSON.stringify(trainingPrograms)
     );
 
@@ -2672,10 +2819,7 @@ if (correctedProgramExercises > 0) {
 
 }
 
-console.log(
-    "Korjattuja liikenimiä:",
-    correctedProgramExercises
-);
+
 
 function importFiveDayProgram() {
 
@@ -2699,16 +2843,16 @@ function importFiveDayProgram() {
         return;
     }
 
+    const group = createProgramGroup("5-jakoinen – Voima ja massa");
     for (const program of presetFiveDayProgram) {
-
-        trainingPrograms.push(
-            JSON.parse(JSON.stringify(program))
-        );
-
+        trainingPrograms.push({...JSON.parse(JSON.stringify(program)), groupId:group.id});
     }
+    activeGroupId = group.id;
+    openProgramGroups.add(group.id);
+    saveProgramGroups();
 
     localStorage.setItem(
-        "forgePrograms",
+        "punttiPrograms",
         JSON.stringify(trainingPrograms)
     );
 
@@ -2743,25 +2887,7 @@ document.getElementById("importPresetProgram")
 
 updatePresetProgramCard();
 
-//Väliaikainen testi
 
-const missingPresetExercises = [
-    ...new Set(
-        presetFiveDayProgram
-            .flatMap(program => program.exercises)
-            .map(exercise => exercise.name)
-            .filter(name =>
-                !exerciseLibrary.some(
-                    exercise => exercise.name === name
-                )
-            )
-    )
-];
-
-console.log(
-    "Liikepankista puuttuvat liikkeet:",
-    missingPresetExercises
-);
 /* =================================
    PUNTTI – VIIKKOKALENTERI
 ================================= */
@@ -2803,7 +2929,7 @@ function renderWeeklyCalendar() {
 
     for (const [index, weekday] of weekdays.entries()) {
 
-        const programs = trainingPrograms.filter(
+        const programs = scheduledPrograms().filter(
             program => String(program.day) === String(weekday.day)
         );
 
@@ -2825,6 +2951,7 @@ function renderWeeklyCalendar() {
         if (hasWorkout) {
             button.classList.add("has-workout");
         }
+        if(workoutSessions.some(x=>x.completedPlan && new Date(x.date).toDateString()===date.toDateString() && programs.some(p=>p.name===x.programName&&(p.groupId||"")===x.programGroup)))button.classList.add("done-day");
 
         if (weekday.day === today.getDay()) {
             button.classList.add("is-today");
@@ -2877,7 +3004,7 @@ function renderWeeklyCalendar() {
         weekday => weekday.day === selectedWeekday
     );
 
-    const selectedPrograms = trainingPrograms.filter(
+    const selectedPrograms = scheduledPrograms().filter(
         program => String(program.day) === String(selectedWeekday)
     );
 
@@ -2943,7 +3070,7 @@ function getTodayProgram() {
 
     const today = new Date().getDay();
 
-    return trainingPrograms.find(program =>
+    return scheduledPrograms().find(program =>
         String(program.day) === String(today) &&
         program.exercises.length > 0
     );
@@ -2967,10 +3094,28 @@ function updateTodayWorkout() {
     );
 
     const freeButton = document.getElementById(
-        "startFreeWorkout"
-    );
+    "startFreeWorkout"
+);
 
-    if (program) {
+document.getElementById("dashboardFinishWorkout").hidden =
+    !workoutActive;
+
+if (workoutActive) {
+
+    title.textContent = activeProgram
+        ? activeProgram.name
+        : "Vapaa harjoitus";
+
+    info.textContent = "Harjoitus käynnissä";
+
+    label.textContent = "Jatka harjoitusta";
+
+    freeButton.hidden = true;
+
+    return;
+}
+
+if (program) {
 
         const totalSets = program.exercises.reduce(
             (sum, exercise) => sum + Number(exercise.sets),
@@ -3095,6 +3240,12 @@ function updateExerciseSetTracker() {
 
     handleExerciseChange();
 
+    renderExerciseSwitchList();
+
+    renderCurrentExerciseSets();
+
+    renderProgressRecommendation();
+
     const tracker = document.getElementById(
         "exerciseSetTracker"
     );
@@ -3153,12 +3304,13 @@ function updateExerciseSetTracker() {
     );
 
     tracker.hidden = false;
+    const whole = document.getElementById("wholeProgress"); whole.max = totalSets || 1; whole.value = completedTotal;
+    document.getElementById("planName").textContent=program.name+" · "+completedTotal+"/"+totalSets+" sarjaa";document.getElementById("planPercent").textContent=Math.round(100*completedTotal/(totalSets||1))+" %";
+    document.getElementById("nextExerciseHint").textContent = nextExercise ? "Seuraava keskeneräinen: " + nextExercise.name : "Lisäsarjat: " + Math.max(0, activeWorkoutEntries.length-completedTotal);
 
     document.getElementById(
-        "trackerExercisePosition"
-    ).textContent =
-        program.name + " · " +
-        completedTotal + "/" + totalSets + " sarjaa";
+    "trackerExercisePosition"
+).textContent = "Nykyinen liike";
 
     document.getElementById(
         "trackerExerciseName"
@@ -3298,7 +3450,7 @@ const program = activeProgram;
 
     if (allCompleted) {
 
-        showToast("Kaikki ohjelman sarjat suoritettu!");
+        if (!completionShown) { completionShown = true; document.getElementById("completeName").textContent=program.name;document.getElementById("completeSets").textContent=activeWorkoutEntries.length;document.getElementById("completeVolume").textContent=activeWorkoutEntries.reduce((a,e)=>a+e.volume,0).toLocaleString("fi-FI")+" kg";document.getElementById("completeTime").textContent=document.getElementById("workoutTimer").textContent;document.getElementById("completeDialog").showModal(); }
 
         return;
 
@@ -3384,3 +3536,1654 @@ document.getElementById("resumeProgram")
         updateExerciseSetTracker();
 
     });
+function refreshTrainingReady() {
+    const ready = document.getElementById("trainingReady");
+    const panel = document.getElementById("activeWorkoutPanel");
+
+    ready.hidden = workoutActive;
+
+    panel.hidden = !workoutActive &&
+        document.getElementById("workoutSummary").hidden;
+
+    const p = getTodayProgram();
+    const preview = document.getElementById("trainingPreview");
+
+    preview.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.textContent = p ? p.name : "Lepopäivä";
+
+    preview.append(title);
+
+    if (p) {
+        const totalSets = p.exercises.reduce(function(sum, e) {
+            return sum + Number(e.sets);
+        }, 0);
+
+        const info = document.createElement("div");
+        info.className = "training-preview-info";
+
+        info.textContent =
+            p.exercises.length + " liikettä · " +
+            totalSets + " sarjaa";
+
+        preview.append(info);
+
+        const list = document.createElement("div");
+        list.className = "training-preview-list";
+
+        for (const e of p.exercises) {
+            const row = document.createElement("div");
+            row.className = "training-preview-row";
+
+            const name = document.createElement("span");
+            name.textContent = e.name;
+
+            const target = document.createElement("small");
+            target.textContent =
+                e.sets + " × " + formatProgramReps(e);
+
+            row.append(name, target);
+            list.append(row);
+        }
+
+        preview.append(list);
+    }
+
+    const choice = document.getElementById("trainingChoice");
+
+    choice.replaceChildren();
+
+    trainingPrograms.forEach(function(p, i) {
+        choice.add(new Option(p.name, i));
+    });
+
+    document.getElementById("trainingStart").textContent =
+        p ? "Aloita " + p.name : "Aloita vapaa treeni";
+}
+function periodSessions(){const days=Number(document.getElementById("statsPeriod").value);return workoutSessions.filter(x=>!days||Date.parse(x.date)>=Date.now()-days*86400000);}
+function periodVolumeData(){const buckets=new Map();for(const x of periodSessions()){const d=new Date(x.date);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");buckets.set(key,(buckets.get(key)||0)+x.volume);}const keys=[...buckets.keys()].sort();return {labels:keys,volumes:keys.map(k=>buckets.get(k))};}
+function renderStatsComparison(sessions){const days=Number(document.getElementById("statsPeriod").value), now=Date.now();const previous=workoutSessions.filter(x=>Date.parse(x.date)<now-days*86400000&&Date.parse(x.date)>=now-2*days*86400000);document.getElementById("statsComparison").textContent=days?`Harjoituksia ${sessions.length} · edellisellä jaksolla ${previous.length} · keskimäärin ${sessions.length?Math.round(sessions.reduce((a,x)=>a+(x.duration||0),0)/sessions.length/60):0} min`:"Kaikki harjoitukset";}
+let activityMonth=new Date();
+function renderActivityCalendar() {
+
+    const root = document.getElementById("activityCalendar");
+    root.replaceChildren();
+
+    const y = activityMonth.getFullYear();
+    const m = activityMonth.getMonth();
+
+    document.getElementById("monthLabel").textContent =
+        activityMonth.toLocaleDateString("fi-FI", {
+            month: "long",
+            year: "numeric"
+        });
+
+    for (const d of ["MA", "TI", "KE", "TO", "PE", "LA", "SU"]) {
+        const x = document.createElement("small");
+        x.textContent = d;
+        root.append(x);
+    }
+
+    for (let i = 0; i < (new Date(y, m, 1).getDay() + 6) % 7; i++) {
+        root.append(document.createElement("span"));
+    }
+
+    let goal = 0;
+    let done = 0;
+
+    for (let i = 1; i <= new Date(y, m + 1, 0).getDate(); i++) {
+
+        const date = new Date(y, m, i);
+
+        const sessions = workoutSessions.filter(
+            x => new Date(x.date).toDateString() === date.toDateString()
+        );
+
+        const planned = scheduledPrograms().filter(
+            p => Number(p.day) === date.getDay()
+        );
+
+        goal += planned.length;
+
+        done += planned.filter(p =>
+            sessions.some(x =>
+                x.completedPlan &&
+                x.programName === p.name &&
+                x.programGroup === (p.groupId || "")
+            )
+        ).length;
+
+        const b = document.createElement("button");
+
+        b.textContent = i;
+        b.className = sessions.length ? "activity-done" : "";
+
+        b.onclick = () => {
+            renderActivityDetails(date, sessions);
+        };
+
+        root.append(b);
+    }
+
+    document.getElementById("activityGoal").textContent =
+        `Kuukauden treenitavoite · ${done} / ${goal} harjoitusta`;
+
+    const pct = goal ? Math.round(done / goal * 100) : 0;
+
+    document.getElementById("goalPercent").textContent =
+        goal ? pct + " %" : "–";
+
+    document.getElementById("goalRing").style.setProperty(
+        "--goal", pct + "%"
+    );
+}document.getElementById("trainingStart").onclick=startTodayWorkout;document.getElementById("trainingFree").onclick=startFreeWorkout;document.getElementById("trainingOther").onclick=()=>{const i=document.getElementById("trainingChoice").value;if(i==="")return;programSelect.value=i;programSelect.dispatchEvent(new Event("change"));startWorkout();const e=trainingPrograms[Number(i)].exercises[0];if(e){document.getElementById("exerciseInput").value=e.name;document.getElementById("repsInput").value=e.reps;updateExerciseSetTracker();updatePreviousPerformance();updateProgressFeedback();}};
+document.getElementById("completeContinue").onclick=()=>document.getElementById("completeDialog").close();document.getElementById("completeFinish").onclick=()=>{document.getElementById("completeDialog").close();finishWorkout();};
+for(const id of ["progressPeriod","progressMetric"])document.getElementById(id).onchange=renderProgressChart;
+for(const id of ["recordSearch","recordMuscle"])document.getElementById(id).addEventListener("input",renderPersonalRecords);
+document.getElementById("statsPeriod").onchange=()=>{updateWeeklyAnalytics();renderWeeklyVolumeChart();};
+document.getElementById("monthBack").onclick=()=>{activityMonth.setDate(1);activityMonth.setMonth(activityMonth.getMonth()-1);renderActivityCalendar();};document.getElementById("monthNext").onclick=()=>{activityMonth.setDate(1);activityMonth.setMonth(activityMonth.getMonth()+1);renderActivityCalendar();};
+for(const b of navButtons)b.addEventListener("click",()=>{if(b.dataset.page==="training")refreshTrainingReady();if(b.dataset.page==="statistics")renderActivityCalendar();if(b.dataset.page==="progress")renderProgressChart();});
+refreshTrainingReady();renderActivityCalendar();
+
+// Kokonaisuuseditori: luonnos pysyy erillään tallennetuista ohjelmista.
+let builderGroup = null;
+const builder = document.getElementById("groupBuilder");
+const builderDays = document.getElementById("builderDays");
+function openGroupBuilder(group = null) {
+    builderGroup = group;
+    document.getElementById("programEditor").hidden = true;
+    document.getElementById("builderTitle").textContent = group ? "Muokkaa ohjelmakokonaisuutta" : "Uusi ohjelmakokonaisuus";
+    document.getElementById("builderName").value = group?.name || "";
+    builderDays.replaceChildren();
+    const members = group ? trainingPrograms.filter(p => p.groupId === group.id) : [];
+    if (members.length) members.forEach(addBuilderDay); else addBuilderDay();
+    builder.hidden = false;
+    builder.scrollIntoView({block:"start"});
+}
+function addBuilderDay(program = null) {
+    const card = document.createElement("details");
+card.className = "builder-day";
+card.open = !program;
+    card.innerHTML = `<div class="builder-day-head"><input class="builder-day-name" required placeholder="Harjoituksen nimi"><select class="builder-weekday" aria-label="Viikonpäivä"><option value="">Ei päivää</option><option value="1">MA</option><option value="2">TI</option><option value="3">KE</option><option value="4">TO</option><option value="5">PE</option><option value="6">LA</option><option value="0">SU</option></select><button type="button" class="builder-remove-day" aria-label="Poista harjoituspäivä">×</button></div><div class="builder-exercises"></div><button type="button" class="secondary-button builder-add-exercise">+ Lisää liike</button>`;
+    card.querySelector(".builder-day-name").value = program?.name || "";
+    card.querySelector(".builder-weekday").value = program?.day ?? "";
+    const summary = document.createElement("summary");
+summary.className = "builder-day-summary";
+
+function updateDaySummary() {
+    const name = card.querySelector(".builder-day-name").value;
+    const weekday = card.querySelector(".builder-weekday");
+    const day = weekday.options[weekday.selectedIndex].text;
+    const count = card.querySelectorAll(".builder-exercise").length;
+
+    summary.textContent =
+        day + " · " +
+        (name || "Uusi harjoitus") +
+        " · " + count + " liikettä";
+}
+
+card.prepend(summary);
+
+card.addEventListener("input", updateDaySummary);
+card.addEventListener("change", updateDaySummary);
+
+const observer = new MutationObserver(updateDaySummary);
+
+observer.observe(
+    card.querySelector(".builder-exercises"),
+    { childList: true }
+);
+
+updateDaySummary();
+    const rows = card.querySelector(".builder-exercises");
+    card.querySelector(".builder-remove-day").onclick = () => card.remove();
+    card.querySelector(".builder-add-exercise").onclick = () => addBuilderExercise(rows);
+    builderDays.append(card);
+    if(program?.exercises.length) program.exercises.forEach(e=>addBuilderExercise(rows,e)); else addBuilderExercise(rows);
+}
+function addBuilderExercise(rows, exercise = null) {
+    const row = document.createElement("div");
+    row.className = "builder-exercise";
+
+    row.innerHTML = `
+        <div class="builder-exercise-head">
+            <select hidden>
+                <option value="">Valitse liike</option>
+            </select>
+
+            <button type="button" class="exercise-picker-button">
+                Valitse liike
+            </button>
+
+            <button type="button" class="remove-builder-exercise">
+                ×
+            </button>
+        </div>
+
+        <div class="exercise-picker-panel" hidden>
+            <input type="search"
+                   placeholder="Hae liikettä tai lihasryhmää..."
+                   class="exercise-picker-search">
+
+            <div class="exercise-picker-results"></div>
+        </div>
+
+        <div class="builder-numbers">
+            <label>Sarjat
+                <input type="number" min="1" required value="3">
+            </label>
+
+            <label>Toistot min
+                <input type="number" min="1" required value="8">
+            </label>
+
+            <label>Toistot max
+                <input type="number" min="1" required value="12">
+            </label>
+        </div>
+    `;
+
+    const select = row.querySelector("select");
+    const pickerButton = row.querySelector(".exercise-picker-button");
+    const panel = row.querySelector(".exercise-picker-panel");
+    const searchInput = row.querySelector(".exercise-picker-search");
+    const results = row.querySelector(".exercise-picker-results");
+
+    exerciseLibrary.forEach(function(e) {
+        select.add(new Option(e.name, e.name));
+    });
+
+    function renderSearchResults() {
+        const search = searchInput.value.toLowerCase().trim();
+
+        results.innerHTML = "";
+
+        const matches = exerciseLibrary.filter(function(e) {
+            const text = (e.name + " " + e.muscle).toLowerCase();
+
+            return search.split(/\s+/).every(function(word) {
+                return text.includes(word);
+            });
+        });
+
+        matches.forEach(function(e) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "exercise-picker-result";
+
+            const name = document.createElement("span");
+            name.textContent = e.name;
+
+            const muscle = document.createElement("small");
+            muscle.textContent = e.muscle;
+
+            button.append(name, muscle);
+
+            button.addEventListener("click", function() {
+                select.value = e.name;
+                pickerButton.textContent = e.name;
+
+                panel.hidden = true;
+                searchInput.value = "";
+            });
+
+            results.appendChild(button);
+        });
+
+        if (matches.length === 0) {
+            results.textContent = "Liikkeitä ei löytynyt.";
+        }
+    }
+
+    pickerButton.addEventListener("click", function() {
+        panel.hidden = !panel.hidden;
+
+        if (!panel.hidden) {
+            searchInput.value = "";
+            renderSearchResults();
+            searchInput.focus();
+        }
+    });
+
+    searchInput.addEventListener("input", renderSearchResults);
+
+    if (exercise) {
+        if (![...select.options].some(o => o.value === exercise.name)) {
+            select.add(new Option(exercise.name, exercise.name));
+        }
+
+        select.value = exercise.name;
+        pickerButton.textContent = exercise.name;
+
+        const inputs = row.querySelectorAll('input[type="number"]');
+
+        inputs[0].value = exercise.sets;
+        inputs[1].value = exercise.reps;
+        inputs[2].value = exercise.repsMax ?? exercise.reps;
+    }
+
+    row.querySelector(".remove-builder-exercise")
+        .addEventListener("click", function() {
+            row.remove();
+        });
+
+    rows.append(row);
+}
+document.getElementById("builderAddDay").onclick=()=>addBuilderDay();
+document.getElementById("builderCancel").onclick=()=>{builder.hidden=true;builderDays.replaceChildren();};
+builder.addEventListener("submit", event=>{
+    event.preventDefault();
+    if(workoutActive){alert("Lopeta aktiivinen harjoitus ennen ohjelman tallentamista.");return;}
+    const name=document.getElementById("builderName").value.trim();
+    const drafts=[...builderDays.children].map(card=>({name:card.querySelector(".builder-day-name").value.trim(),day:card.querySelector(".builder-weekday").value,exercises:[...card.querySelectorAll(".builder-exercise")].map(row=>{const [sets,reps,repsMax]=[...row.querySelectorAll('input[type="number"]')].map(i=>Number(i.value));return {name:row.querySelector("select").value,sets,reps,repsMax};})}));
+    if(!name||!drafts.length||drafts.some(p=>!p.name||!p.exercises.length||p.exercises.some(e=>!e.name||![e.sets,e.reps,e.repsMax].every(n=>Number.isInteger(n)&&n>0)||e.repsMax<e.reps))){alert("Anna nimet, lisää liikkeet ja tarkista sarjat sekä toistoalueet.");return;}
+    if(new Set(drafts.map(p=>p.name.toLowerCase())).size!==drafts.length){alert("Anna harjoituksille eri nimet.");return;}
+    const group=builderGroup||createProgramGroup(name);group.name=name;
+    if(builderGroup){for(let i=trainingPrograms.length-1;i>=0;i--)if(trainingPrograms[i].groupId===group.id)trainingPrograms.splice(i,1);}
+    trainingPrograms.push(...drafts.map(p=>({...p,groupId:group.id})));
+    openProgramGroups.add(group.id);saveProgramGroups();builder.hidden=true;builderDays.replaceChildren();renderCustomPrograms();updateProgramSelect();renderActivityCalendar();showToast("Ohjelmakokonaisuus tallennettu");
+});
+
+/* Harjoituksen liikkeiden vapaa valinta */
+
+function renderExerciseSwitchList() {
+
+    const list = document.getElementById(
+        "exerciseSwitchList"
+    );
+
+    const menu = document.getElementById(
+        "exerciseSwitchMenu"
+    );
+
+    list.replaceChildren();
+
+    menu.hidden = !workoutActive || !activeProgram;
+
+    if (!workoutActive || !activeProgram) {
+        return;
+    }
+
+    const currentExercise = document.getElementById(
+        "exerciseInput"
+    ).value;
+
+    for (const exercise of activeProgram.exercises) {
+
+        const completedSets = activeWorkoutEntries.filter(
+            entry => entry.exercise === exercise.name
+        ).length;
+
+        const targetSets = Number(exercise.sets);
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "exercise-switch-option";
+
+        button.classList.toggle(
+            "selected",
+            exercise.name === currentExercise
+        );
+
+        button.classList.toggle(
+            "completed",
+            completedSets >= targetSets
+        );
+
+        const name = document.createElement("span");
+        name.textContent = exercise.name;
+
+        const count = document.createElement("small");
+        count.textContent = completedSets + "/" + targetSets;
+
+        button.append(name, count);
+
+        button.addEventListener("click", function() {
+
+            selectWorkoutExercise(exercise);
+
+        });
+
+        list.append(button);
+    }
+}
+function selectWorkoutExercise(exercise) {
+
+    if (!workoutActive || !activeProgram) {
+        return;
+    }
+
+    document.getElementById("exerciseInput").value =
+        exercise.name;
+
+    document.getElementById("repsInput").value =
+        exercise.reps;
+
+    handleExerciseChange();
+
+    updatePreviousPerformance();
+
+    updateProgressFeedback();
+
+    updateExerciseSetTracker();
+
+    document.getElementById(
+        "exerciseSwitchMenu"
+    ).open = false;
+
+    showToast("Valittu liike: " + exercise.name);
+}
+/* 53 – Aktiivisen harjoituksen sarjat */
+
+function renderCurrentExerciseSets() {
+
+    const exercise = document.getElementById(
+        "exerciseInput"
+    ).value;
+
+    const list = document.getElementById(
+        "currentExerciseSetsList"
+    );
+
+    const sets = activeWorkoutEntries.filter(
+        entry => entry.exercise === exercise
+    );
+
+    list.replaceChildren();
+
+    document.getElementById(
+        "currentExerciseSetsTitle"
+    ).textContent =
+        "Suoritetut sarjat (" + sets.length + ")";
+
+    if (sets.length === 0) {
+        list.textContent = "Ei vielä suoritettuja sarjoja.";
+        return;
+    }
+
+    sets.forEach(function(workout, index) {
+
+        const row = document.createElement("div");
+        row.className = "editable-set-row";
+
+        const info = document.createElement("span");
+
+        info.textContent =
+            (index + 1) + ".  " +
+            workout.weight + " kg × " + workout.reps;
+
+        const edit = document.createElement("button");
+
+        edit.type = "button";
+        edit.innerHTML = '<i data-lucide="pencil"></i>';
+edit.className = "edit-active-set";
+edit.setAttribute("aria-label", "Muokkaa sarjaa");
+edit.title = "Muokkaa sarjaa";
+
+        edit.addEventListener("click", function() {
+            editActiveSet(workout);
+        });
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+        remove.innerHTML = '<i data-lucide="trash-2"></i>';
+remove.setAttribute("aria-label", "Poista sarja");
+remove.title = "Poista sarja";
+        remove.className = "remove-active-set";
+
+        remove.addEventListener("click", function() {
+            removeActiveSet(workout);
+        });
+
+        row.append(info, edit, remove);
+                list.append(row);
+    });
+
+    lucide.createIcons();
+}
+
+function editActiveSet(workout) {
+
+    if (!workoutActive ||
+        !activeWorkoutEntries.includes(workout) ||
+        !workoutEntries.includes(workout)) {
+        return;
+    }
+
+    const existing = document.getElementById("activeSetEditor");
+
+    if (existing) {
+        existing.remove();
+    }
+
+    const editor = document.createElement("div");
+    editor.id = "activeSetEditor";
+    editor.className = "active-set-editor";
+
+    editor.innerHTML = `
+        <h3>Muokkaa sarjaa</h3>
+
+        <div class="set-inputs">
+
+            <div class="input-group">
+                <label for="editSetWeight">Paino (kg)</label>
+                <input id="editSetWeight"
+                       type="number"
+                       min="0"
+                       step="any">
+            </div>
+
+            <div class="input-group">
+                <label for="editSetReps">Toistot</label>
+                <input id="editSetReps"
+                       type="number"
+                       min="1"
+                       step="1">
+            </div>
+
+        </div>
+
+        <div class="active-set-editor-actions">
+            <button type="button" id="cancelSetEdit">
+                Peruuta
+            </button>
+
+            <button type="button" id="saveSetEdit">
+                Tallenna
+            </button>
+        </div>
+    `;
+
+    document.getElementById(
+        "currentExerciseSetsList"
+    ).append(editor);
+
+    const weightInput = editor.querySelector("#editSetWeight");
+    const repsInput = editor.querySelector("#editSetReps");
+
+    weightInput.value = workout.weight;
+    repsInput.value = workout.reps;
+
+    editor.querySelector("#cancelSetEdit")
+        .addEventListener("click", function() {
+            editor.remove();
+        });
+
+    editor.querySelector("#saveSetEdit")
+        .addEventListener("click", function() {
+
+            const weight = Number(weightInput.value);
+            const reps = Number(repsInput.value);
+
+            if (
+                weightInput.value.trim() === "" ||
+                !Number.isFinite(weight) ||
+                weight < 0 ||
+                !Number.isInteger(reps) ||
+                reps < 1
+            ) {
+                showToast("Tarkista paino ja toistomäärä");
+                return;
+            }
+
+            if (!workoutActive ||
+                !activeWorkoutEntries.includes(workout) ||
+                !workoutEntries.includes(workout)) {
+                editor.remove();
+                return;
+            }
+
+            workout.weight = weight;
+            workout.reps = reps;
+            workout.volume = weight * reps;
+
+            editor.remove();
+
+            refreshEditedWorkout();
+
+            showToast("Sarja päivitetty");
+        });
+
+    weightInput.focus();
+}
+
+
+function removeActiveSet(workout) {
+
+    if (!workoutActive ||
+        !activeWorkoutEntries.includes(workout) ||
+        !workoutEntries.includes(workout)) {
+        return;
+    }
+
+    if (!confirm("Haluatko poistaa tämän sarjan?")) {
+        return;
+    }
+
+    for (const entries of [
+        activeWorkoutEntries,
+        workoutEntries,
+        sessionEntries
+    ]) {
+
+        const index = entries.indexOf(workout);
+
+        if (index !== -1) {
+            entries.splice(index, 1);
+        }
+    }
+
+    refreshEditedWorkout();
+
+    showToast("Sarja poistettu");
+}
+function refreshEditedWorkout() {
+
+    localStorage.setItem(
+        "punttiWorkouts",
+        JSON.stringify(workoutEntries)
+    );
+
+    document.getElementById("sessionSets").textContent =
+        sessionEntries.length;
+
+    updateActiveWorkoutStats();
+    renderActiveWorkout();
+    renderWorkoutHistory();
+
+    updateStats();
+    updateExerciseSetTracker();
+    updatePreviousPerformance();
+    updateProgressFeedback();
+
+    renderCurrentExerciseSets();
+    saveActiveWorkout();
+}
+
+/* =================================
+   54 – AKTIIVISEN TREENIN TALLENNUS
+================================= */
+
+function saveActiveWorkout() {
+
+    if (!workoutActive) {
+        if (localStorage.getItem("punttiActiveWorkout") !== null) {
+            localStorage.removeItem("punttiActiveWorkout");
+        }
+        return;
+    }
+
+    const draft = {
+
+        program: activeProgram,
+
+        startTime: workoutStartTime,
+
+        sessionStartTime: sessionStartTime,
+
+        exercise: document.getElementById(
+            "exerciseInput"
+        ).value,
+
+        weight: document.getElementById(
+            "weightInput"
+        ).value,
+
+        reps: document.getElementById(
+            "repsInput"
+        ).value,
+
+        restDuration: restDuration,
+
+        restRemaining: restRemaining,
+
+        restEndTime: restEndTime,
+
+        restRunning: restInterval !== null,
+
+        completionShown: completionShown
+
+    };
+
+    const serialized = JSON.stringify(draft);
+    if (localStorage.getItem("punttiActiveWorkout") !== serialized) {
+        localStorage.setItem("punttiActiveWorkout", serialized);
+    }
+}
+
+function restoreActiveWorkout() {
+
+    const saved = localStorage.getItem(
+        "punttiActiveWorkout"
+    );
+
+    if (!saved) return;
+
+    let draft;
+
+    try {
+        draft = JSON.parse(saved);
+    } catch (error) {
+        console.error("Harjoituksen palautus epäonnistui", error);
+        return;
+    }
+
+    if (!draft || !Number.isFinite(draft.sessionStartTime)
+    || !Number.isFinite(draft.startTime)) {
+    return;
+}
+
+// Tarkistetaan, onko harjoitus jo tallennettu.
+const alreadyCompleted = workoutSessions.some(session =>
+    session.exercises.some(entry =>
+        entry.sessionId === draft.sessionStartTime
+    )
+);
+
+if (alreadyCompleted) {
+    localStorage.removeItem("punttiActiveWorkout");
+    return;
+}
+
+    workoutActive = true;
+
+    activeProgram = draft.program;
+
+    workoutStartTime = draft.startTime;
+
+    sessionStartTime = draft.sessionStartTime;
+
+    completionShown = draft.completionShown || false;
+
+    const savedEntries = workoutEntries.filter(
+        entry => entry.sessionId === sessionStartTime
+    );
+
+    activeWorkoutEntries.length = 0;
+
+    activeWorkoutEntries.push(...savedEntries);
+
+    sessionEntries = [...savedEntries];
+
+    document.getElementById(
+        "activeWorkoutPanel"
+    ).hidden = false;
+
+    document.getElementById(
+        "trainingReady"
+    ).hidden = true;
+
+    document.getElementById(
+        "activeWorkoutIndicator"
+    ).hidden = false;
+
+    document.getElementById(
+        "finishWorkout"
+    ).textContent = "Lopeta harjoitus";
+
+    document.getElementById(
+        "workoutStatus"
+    ).textContent = "Treeni käynnissä";
+
+    document.getElementById(
+        "workoutSummary"
+    ).hidden = true;
+
+    document.getElementById(
+        "exerciseInput"
+    ).value = draft.exercise || "";
+
+    lastSelectedExercise = draft.exercise || "";
+
+    document.getElementById(
+        "weightInput"
+    ).value = draft.weight ?? "";
+
+    document.getElementById(
+        "repsInput"
+    ).value = draft.reps ?? "";
+
+    document.getElementById(
+        "sessionSets"
+    ).textContent = sessionEntries.length;
+
+    updateActiveWorkoutStats();
+
+    renderActiveWorkout();
+
+    updateExerciseSetTracker();
+
+    updatePreviousPerformance();
+
+    updateProgressFeedback();
+
+    startWorkoutTimer();
+
+    restoreRestTimer(draft);
+
+    document.querySelector(
+        '.nav-button[data-page="training"]'
+    ).click();
+
+    showToast("Keskeneräinen harjoitus palautettu");
+}
+
+function restoreRestTimer(draft) {
+
+    clearInterval(restInterval);
+
+    restInterval = null;
+
+    restDuration = draft.restDuration || 120;
+
+    restRemaining = draft.restRemaining ?? restDuration;
+
+    restEndTime = draft.restEndTime;
+
+    document.getElementById(
+        "restChoice"
+    ).value = String(restDuration);
+
+    if (draft.restRunning) {
+
+        restRemaining = Math.max(
+            0,
+            Math.ceil(
+                (restEndTime - Date.now()) / 1000
+            )
+        );
+
+        if (restRemaining > 0) {
+
+            restInterval = setInterval(
+                restTick,
+                250
+            );
+        }
+    }
+
+    updateRestDisplay();
+}
+setInterval(saveActiveWorkout, 1000);
+
+window.addEventListener(
+    "pagehide",
+    saveActiveWorkout
+);
+
+document.addEventListener(
+    "visibilitychange",
+    function() {
+
+        if (document.hidden) {
+            saveActiveWorkout();
+        }
+    }
+);
+
+restoreActiveWorkout();
+
+/* =================================
+   55 – VARMUUSKOPIOINTI
+================================= */
+
+function createBackupPanel() {
+
+    const panel = document.createElement("section");
+
+    panel.className = "recent";
+    panel.id = "backupPanel";
+
+    panel.innerHTML = `
+        <h2>Varmuuskopiointi</h2>
+
+        <p>Tallenna harjoitustietosi tai siirrä ne toiselle laitteelle.</p>
+
+        <button id="exportBackup" type="button">
+            <i data-lucide="download"></i>
+            Lataa varmuuskopio
+        </button>
+
+        <button id="importBackup" type="button">
+            <i data-lucide="upload"></i>
+            Palauta varmuuskopio
+        </button>
+
+        <input type="file"
+               id="backupFile"
+               accept=".json,application/json"
+               hidden>
+
+        <small id="lastBackupDate"></small>
+    `;
+
+    document.getElementById("settings").append(panel);
+
+    document.getElementById("exportBackup")
+        .addEventListener("click", exportBackup);
+
+    document.getElementById("importBackup")
+        .addEventListener("click", function() {
+
+            if (workoutActive) {
+                showToast("Lopeta ensin aktiivinen harjoitus");
+                return;
+            }
+
+            document.getElementById("backupFile").click();
+        });
+
+    document.getElementById("backupFile")
+        .addEventListener("change", importBackup);
+
+    updateBackupDate();
+
+    lucide.createIcons();
+}
+
+function exportBackup() {
+
+    if (workoutActive) {
+        showToast("Lopeta ensin aktiivinen harjoitus");
+        return;
+    }
+
+    const backup = {
+
+        app: "Puntti",
+
+        version: 1,
+
+        createdAt: new Date().toISOString(),
+
+        data: {
+
+            workouts: workoutEntries,
+
+            sessions: workoutSessions,
+
+            programs: trainingPrograms,
+            programGroups: programGroups,
+            activeGroupId: activeGroupId,
+            settings: appSettings
+
+        }
+    };
+
+    const json = JSON.stringify(backup, null, 2);
+
+    const blob = new Blob(
+        [json],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        "Puntti-varmuuskopio-" +
+        new Date().toISOString().slice(0, 10) +
+        ".json";
+
+    document.body.append(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(function() {
+        URL.revokeObjectURL(url);
+    }, 1000);
+
+    localStorage.setItem(
+        "punttiLastBackup",
+        new Date().toISOString()
+    );
+
+    updateBackupDate();
+
+    showToast("Varmuuskopio luotu");
+}
+
+function validateBackup(backup) {
+
+    if (
+        !backup ||
+        backup.app !== "Puntti" ||
+        backup.version !== 1 ||
+        !backup.data
+    ) {
+        return false;
+    }
+
+    const { workouts, sessions, programs } = backup.data;
+    const { programGroups, activeGroupId } = backup.data;
+
+if (programGroups !== undefined) {
+
+    if (!Array.isArray(programGroups)) {
+        return false;
+    }
+
+    if (!programGroups.every(group =>
+        group &&
+        typeof group.id === "string" &&
+        typeof group.name === "string"
+    )) {
+        return false;
+    }
+
+    const groupIds = new Set(
+        programGroups.map(group => group.id)
+    );
+
+    if (groupIds.size !== programGroups.length) {
+        return false;
+    }
+
+    if (
+        typeof activeGroupId !== "string" ||
+        (activeGroupId !== "" && !groupIds.has(activeGroupId))
+    ) {
+        return false;
+    }
+}
+
+    if (
+        !Array.isArray(workouts) ||
+        !Array.isArray(sessions) ||
+        !Array.isArray(programs)
+    ) {
+        return false;
+    }
+
+    function validSet(set) {
+
+        return set &&
+            typeof set.exercise === "string" &&
+            Number.isFinite(set.weight) &&
+            set.weight >= 0 &&
+            Number.isInteger(set.reps) &&
+            set.reps > 0 &&
+            Number.isFinite(set.volume);
+    }
+
+    return (
+
+        workouts.every(validSet) &&
+
+        sessions.every(session =>
+            session &&
+            typeof session.date === "string" &&
+            Array.isArray(session.exercises) &&
+            session.exercises.every(validSet) &&
+            Number.isFinite(session.duration) &&
+            Number.isFinite(session.sets) &&
+            Number.isFinite(session.volume) &&
+            Number.isFinite(session.reps)
+        ) &&
+
+        programs.every(program =>
+            program &&
+            typeof program.name === "string" &&
+            Array.isArray(program.exercises) &&
+            program.exercises.every(exercise =>
+                exercise &&
+                typeof exercise.name === "string" &&
+                Number.isInteger(Number(exercise.sets)) &&
+                Number(exercise.sets) > 0
+            )
+        )
+    );
+}
+
+async function importBackup(event) {
+
+    const file = event.target.files[0];
+
+    event.target.value = "";
+
+    if (!file) return;
+
+    if (workoutActive) {
+        showToast("Lopeta ensin aktiivinen harjoitus");
+        return;
+    }
+
+    let backup;
+
+    try {
+
+        const text = await file.text();
+
+        backup = JSON.parse(text);
+
+        if (!validateBackup(backup)) {
+            showToast("Virheellinen varmuuskopio");
+            return;
+        }
+
+    } catch (error) {
+
+        showToast("Tiedostoa ei voitu lukea");
+
+        return;
+    }
+
+    if (workoutActive) return;
+
+    const accepted = confirm(
+
+        "Varmuuskopio sisältää:\n\n" +
+
+        backup.data.workouts.length + " sarjaa\n" +
+
+        backup.data.sessions.length + " harjoitusta\n" +
+
+        backup.data.programs.length + " ohjelmaa\n" +
+
+        (backup.data.programGroups?.length ?? 0) +
+        " ohjelmakokonaisuutta\n\n" +
+
+        "Nykyiset tiedot korvataan. Jatketaanko?"
+    );
+
+    if (!accepted) return;
+
+    const previous = {
+
+        punttiWorkouts:
+            localStorage.getItem("punttiWorkouts"),
+
+        punttiSessions:
+            localStorage.getItem("punttiSessions"),
+
+        punttiPrograms:
+            localStorage.getItem("punttiPrograms"),
+
+        punttiSettings:
+            localStorage.getItem("punttiSettings"),
+
+        punttiProgramGroups:
+            localStorage.getItem("punttiProgramGroups"),
+
+        punttiActiveGroup:
+            localStorage.getItem("punttiActiveGroup")
+
+    };
+
+    try {
+
+        localStorage.setItem(
+            "punttiWorkouts",
+            JSON.stringify(backup.data.workouts)
+        );
+
+        localStorage.setItem(
+            "punttiSessions",
+            JSON.stringify(backup.data.sessions)
+        );
+
+        localStorage.setItem(
+            "punttiPrograms",
+            JSON.stringify(backup.data.programs)
+        );
+
+if (Array.isArray(backup.data.programGroups)) {
+
+    localStorage.setItem(
+        "punttiProgramGroups",
+        JSON.stringify(backup.data.programGroups)
+    );
+
+    localStorage.setItem(
+        "punttiActiveGroup",
+        backup.data.activeGroupId
+    );
+
+} else {
+
+    localStorage.removeItem("punttiProgramGroups");
+    localStorage.removeItem("punttiActiveGroup");
+
+}
+
+        if (backup.data.settings) {
+
+    localStorage.setItem(
+        "punttiSettings",
+        JSON.stringify(backup.data.settings)
+    );
+}
+
+    } catch (error) {
+
+        for (const [key, value] of Object.entries(previous)) {
+
+            if (value === null) {
+                localStorage.removeItem(key);
+            } else {
+                localStorage.setItem(key, value);
+            }
+        }
+
+        showToast("Palauttaminen epäonnistui");
+
+        return;
+    }
+
+    localStorage.removeItem("punttiActiveWorkout");
+
+    alert("Varmuuskopio palautettu onnistuneesti.");
+
+    location.reload();
+}
+function updateBackupDate() {
+
+    const date = localStorage.getItem(
+        "punttiLastBackup"
+    );
+
+    document.getElementById(
+        "lastBackupDate"
+    ).textContent = date
+
+        ? "Viimeisin varmuuskopio: " +
+          new Date(date).toLocaleString("fi-FI")
+
+        : "Ei vielä varmuuskopioita";
+}
+
+createBackupPanel();
+/* 55B – Harjoituksen lopettaminen päävalikosta */
+
+document.getElementById("dashboardFinishWorkout")
+    .addEventListener("click", function() {
+
+        if (!workoutActive) return;
+
+        if (confirm("Haluatko lopettaa harjoituksen?")) {
+
+            document.getElementById("finishWorkout").click();
+
+        }
+    });
+
+    function saveSettings() {
+    localStorage.setItem(
+        "punttiSettings",
+        JSON.stringify(appSettings)
+    );
+}
+
+function applyDefaultRest() {
+
+    clearInterval(restInterval);
+    restInterval = null;
+    restEndTime = null;
+
+    restDuration = appSettings.defaultRest;
+    restRemaining = restDuration;
+
+    document.getElementById("restChoice").value =
+        String(restDuration);
+
+    updateRestDisplay();
+}
+
+function initializeSettings() {
+
+    const restSetting =
+        document.getElementById("defaultRestSetting");
+
+    const soundSetting =
+        document.getElementById("restSoundSetting");
+
+    restSetting.value = String(appSettings.defaultRest);
+    soundSetting.checked = appSettings.restSound;
+
+    restSetting.addEventListener("change", function() {
+
+        appSettings.defaultRest = Number(this.value);
+
+        saveSettings();
+
+        if (!workoutActive) {
+            applyDefaultRest();
+        }
+
+        showToast("Asetus tallennettu");
+    });
+
+    soundSetting.addEventListener("change", function() {
+
+        appSettings.restSound = this.checked;
+
+        saveSettings();
+
+        showToast("Asetus tallennettu");
+    });
+
+    if (!workoutActive) {
+        applyDefaultRest();
+    }
+}
+
+initializeSettings();
+
+const weeklyGoalSetting =
+    document.getElementById("weeklyGoalSetting");
+
+weeklyGoalSetting.value = String(appSettings.weeklyGoal);
+
+function updateWeeklyGoal() {
+
+    document.getElementById("weeklyWorkouts").textContent =
+        getWeeklyWorkouts() + " / " + appSettings.weeklyGoal;
+}
+
+weeklyGoalSetting.addEventListener("change", function() {
+
+    appSettings.weeklyGoal = Number(this.value);
+
+    saveSettings();
+    updateWeeklyGoal();
+
+    showToast("Viikkotavoite tallennettu");
+});
+
+updateWeeklyGoal();
+
+const settingsExtra = document.createElement("section");
+
+settingsExtra.className = "recent settings-card";
+
+settingsExtra.innerHTML = `
+    <h3>
+        <i data-lucide="settings"></i>
+        Sovellus
+    </h3>
+
+    <button id="resetSettings"
+            class="secondary-button"
+            type="button">
+        Palauta oletusasetukset
+    </button>
+
+    <div class="setting-row">
+        <span>Versio</span>
+        <small id="settingsVersion"></small>
+    </div>
+
+    <div class="setting-row">
+        <span>Tallennus</span>
+        <small>Paikallinen · Offline</small>
+    </div>
+`;
+
+document.getElementById("settings").append(settingsExtra);
+
+document.getElementById("settingsVersion").textContent =
+    document.querySelector(".app-version").textContent;
+
+document.getElementById("resetSettings")
+    .addEventListener("click", function() {
+
+        if (!confirm("Palautetaanko oletusasetukset?")) {
+            return;
+        }
+
+        appSettings.defaultRest = 120;
+        appSettings.restSound = true;
+        appSettings.weeklyGoal = 5;
+
+        saveSettings();
+
+        document.getElementById("defaultRestSetting").value = "120";
+        document.getElementById("restSoundSetting").checked = true;
+        weeklyGoalSetting.value = "5";
+
+        if (!workoutActive) {
+            applyDefaultRest();
+        }
+
+        updateWeeklyGoal();
+
+        showToast("Oletusasetukset palautettu");
+    });
+
+lucide.createIcons();
+
+/* =================================
+   PUNTTI – PROGRESSIOSUOSITUKSET
+================================= */
+
+function getProgressRecommendation() {
+
+    if (!workoutActive || !activeProgram) {
+        return null;
+    }
+
+    const name = document.getElementById("exerciseInput").value;
+
+    const exercise = activeProgram.exercises.find(
+        item => item.name === name
+    );
+
+    if (!exercise) {
+        return null;
+    }
+
+    const previousSets = getPreviousExerciseSets(name);
+
+    const minReps = Number(exercise.reps);
+    const maxReps = Number(exercise.repsMax ?? exercise.reps);
+    const targetSets = Number(exercise.sets);
+
+    if (previousSets.length < targetSets || targetSets < 1) {
+        return null;
+    }
+
+    const sets = previousSets.slice(0, targetSets);
+    const weight = sets[0].weight;
+
+    if (!Number.isFinite(weight) || weight <= 0) {
+        return null;
+    }
+
+    const sameWeight = sets.every(
+        set => set.weight === weight
+    );
+
+    if (!sameWeight) {
+        return {
+            title: "Vaihteleva sarjapaino",
+            reason: "Valitse sopiva paino edellisten sarjojen perusteella.",
+            weight: null
+        };
+    }
+
+    const allAtMaximum = sets.every(
+        set => set.reps >= maxReps
+    );
+
+    const belowMinimum = sets.some(
+        set => set.reps < minReps
+    );
+
+    const increment = getProgressIncrement(name);
+
+    if (allAtMaximum) {
+
+        return {
+            title: "Nosta painoa",
+            reason: "Kaikki tavoitesarjat saavuttivat ylärajan.",
+            weight: weight + increment,
+            reps: minReps
+        };
+
+    }
+
+    if (belowMinimum) {
+
+        return {
+            title: "Pidä paino tai kevennä",
+            reason: "Osa sarjoista jäi tavoitealueen alle.",
+            weight: null
+        };
+
+    }
+
+    return {
+        title: "Lisää toistoja",
+        reason: "Pyri saavuttamaan toistoalueen yläraja.",
+        weight: weight,
+        reps: Math.min(maxReps, Math.min(
+            ...sets.map(set => set.reps)
+        ) + 1)
+    };
+
+}
+function getProgressIncrement(name) {
+
+    const exercise = name.toLowerCase();
+
+    if (
+        exercise.includes("käsipaino") ||
+        exercise.includes("hauis") ||
+        exercise.includes("vipunosto")
+    ) {
+        return 1;
+    }
+
+    if (
+        exercise.includes("jalkaprässi") ||
+        exercise.includes("maastaveto")
+    ) {
+        return 5;
+    }
+
+    return 2.5;
+
+}
+function renderProgressRecommendation() {
+
+    const panel = document.getElementById(
+        "progressRecommendation"
+    );
+
+    const title = document.getElementById(
+        "recommendationTitle"
+    );
+
+    const reason = document.getElementById(
+        "recommendationReason"
+    );
+
+    const button = document.getElementById(
+        "applyRecommendation"
+    );
+
+    const recommendation = getProgressRecommendation();
+
+    panel.hidden = !recommendation;
+
+    if (!recommendation) {
+        return;
+    }
+
+    title.textContent = recommendation.title;
+
+    if (recommendation.weight !== null) {
+
+        title.textContent += " · " +
+            recommendation.weight.toLocaleString("fi-FI") +
+            " kg";
+
+    }
+
+    reason.textContent = recommendation.reason;
+
+    button.hidden = recommendation.weight === null;
+
+}
+document.getElementById("applyRecommendation")
+    .addEventListener("click", function() {
+
+        const recommendation = getProgressRecommendation();
+
+        if (!recommendation || recommendation.weight === null) {
+            return;
+        }
+
+        document.getElementById("weightInput").value =
+            recommendation.weight;
+
+        document.getElementById("repsInput").value =
+            recommendation.reps;
+
+        updateProgressFeedback();
+
+        saveActiveWorkout();
+
+        showToast("Suositus otettu käyttöön");
+
+    });
+
+renderProgressRecommendation();
+
+function renderActivityDetails(date, sessions) {
+    const root = document.getElementById("activityDetails");
+    root.replaceChildren();
+
+    const heading = document.createElement("h4");
+    heading.textContent = date.toLocaleDateString("fi-FI", {
+        weekday: "long",
+        day: "numeric",
+        month: "numeric",
+        year: "numeric"
+    });
+    root.append(heading);
+
+    if (!sessions.length) {
+        const empty = document.createElement("small");
+        empty.textContent = "Ei harjoituksia";
+        root.append(empty);
+        return;
+    }
+
+    for (const session of sessions) {
+        const card = document.createElement("details");
+        card.className = "activity-session";
+
+        const summary = document.createElement("summary");
+        summary.textContent =
+            (session.programName || "Vapaa treeni") +
+            " · " + session.sets + " sarjaa";
+
+        card.append(summary);
+
+        for (const exercise of session.exercises || []) {
+            const row = document.createElement("div");
+            row.className = "activity-exercise";
+
+            const name = document.createElement("span");
+            name.textContent = exercise.exercise;
+
+            const result = document.createElement("strong");
+            result.textContent =
+                exercise.weight + " kg × " + exercise.reps;
+
+            row.append(name, result);
+            card.append(row);
+        }
+
+        root.append(card);
+    }
+}

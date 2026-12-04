@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
 
-    <meta name="theme-color" content="#111318">
+    <meta name="theme-color" content="#101010">
 
     <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -25,6 +25,9 @@
 <body>
     <header class="header">
         <h1>PUNTTI<span>.</span></h1>
+        <button class="nav-button" id="openSettings" data-page="settings" aria-label="Asetukset">
+            <i data-lucide="settings"></i>
+        </button>
         <p>Treenien seuranta</p>
         <button id="activeWorkoutIndicator" hidden>
 
@@ -85,7 +88,7 @@
 
         </button>
 
-        <p class="app-version">PUNTTI v0.5</p>
+        <p class="app-version">PUNTTI v0.7</p>
 
     </nav>
 
@@ -126,6 +129,10 @@
                 <button class="start-button" id="startWorkout">
                     <i data-lucide="play"></i>
                     <span id="startWorkoutLabel">Aloita harjoitus</span>
+                </button>
+                <button id="dashboardFinishWorkout" type="button" hidden>
+                    <i data-lucide="square"></i>
+                    Lopeta harjoitus
                 </button>
 
                 <button id="startFreeWorkout" type="button">
@@ -179,7 +186,7 @@
         </div>
         <div class="page" id="programs">
 
-            <section class="recent">
+            <section class="recent" hidden>
 
                 <h2>Harjoitusohjelmat</h2>
 
@@ -194,10 +201,13 @@
 
             <section class="recent">
 
-                <h2>Omat harjoitusohjelmat</h2>
+                <h2>Harjoitusohjelmat</h2>
+                <label for="activeProgramGroup">Aktiivinen ohjelmakokonaisuus</label>
+                <select id="activeProgramGroup"></select>
+                <button id="newProgramGroup" class="secondary-button" type="button">+ Uusi ohjelmakokonaisuus</button>
 
                 <button id="newProgram" class="start-button">
-                    + Uusi ohjelma
+                    + Erillinen harjoitus
                 </button>
 
                 <div id="presetProgramCard">
@@ -222,12 +232,23 @@
 
                 </div>
 
+                <form id="groupBuilder" hidden>
+                    <h3 id="builderTitle">Uusi ohjelmakokonaisuus</h3>
+                    <label for="builderName">Ohjelman nimi</label><input id="builderName" required
+                        placeholder="Esim. Push Pull Legs">
+                    <div id="builderDays"></div>
+                    <button type="button" id="builderAddDay" class="secondary-button">+ Lisää harjoituspäivä</button>
+                    <button type="submit" class="start-button">Tallenna ohjelmakokonaisuus</button>
+                    <button type="button" id="builderCancel" class="secondary-button">Peruuta</button>
+                </form>
                 <div id="programEditor" hidden>
 
                     <h3>Harjoitusohjelma</h3>
 
                     <input id="programName" type="text" placeholder="Harjoitusohjelman nimi">
 
+                    <label for="programGroup">Ohjelmakokonaisuus</label>
+                    <select id="programGroup"></select>
                     <label for="programDay">Viikonpäivä</label>
 
                     <select id="programDay">
@@ -285,15 +306,51 @@
             </section>
         </div>
         <div class="page" id="training">
-            <section class="recent" id="activeWorkoutPanel">
+            <section id="trainingReady">
 
-                <h2>Aktiivinen harjoitus</h2>
+                <div class="training-today-card">
+
+                    <div class="training-eyebrow">
+                        Päivän harjoitus
+                    </div>
+
+                    <div id="trainingPreview"></div>
+
+                    <button id="trainingStart" class="start-button">
+                        Aloita harjoitus
+                    </button>
+
+                </div>
+
+                <div class="training-other-card">
+
+                    <h3>Muut harjoitukset</h3>
+
+                    <select id="trainingChoice" aria-label="Valitse toinen harjoitus">
+                    </select>
+
+                    <button id="trainingOther" class="secondary-button">
+                        Aloita valittu
+                    </button>
+
+                    <button id="trainingFree" class="secondary-button">
+                        + Vapaa harjoitus
+                    </button>
+
+                </div>
+
+            </section>
+            <section class="recent" id="activeWorkoutPanel" hidden>
+
+                <h2 class="active-heading">Aktiivinen harjoitus</h2>
 
                 <p id="workoutStatus">Ei aktiivista treeniä</p>
 
                 <section class="recent">
 
                     <div id="exerciseSetTracker" hidden>
+                        <div class="plan-heading"><strong id="planName"></strong><span id="planPercent"></span></div>
+                        <progress id="wholeProgress" value="0" max="1"></progress>
 
                         <div class="set-tracker-header">
 
@@ -314,11 +371,23 @@
                         <div id="trackerSetProgress"></div>
 
                         <p id="trackerSetMessage"></p>
+
+                        <details id="exerciseSwitchMenu">
+
+                            <summary>Vaihda liikettä</summary>
+
+                            <div id="exerciseSwitchList"></div>
+
+                        </details>
                         <button type="button" id="resumeProgram" class="secondary-button" hidden>
                             Jatka ohjelmaa
                         </button>
 
                     </div>
+
+                </section>
+
+                <section class="recent">
 
                     <h2>Kirjaa sarja</h2>
 
@@ -327,9 +396,9 @@
                         <label>Liike</label>
                         <input type="text" id="exerciseInput" placeholder="Esim. Penkkipunnerrus" required>
 
-                        <div id="previousPerformance" hidden>
+                        <details id="previousPerformance" hidden>
 
-                            <h4>Edellinen harjoitus</h4>
+                            <summary>Edellinen harjoitus</summary>
 
                             <div class="previous-stats">
 
@@ -354,6 +423,20 @@
 
                             <div id="previousExerciseSets"></div>
 
+                        </details>
+
+                        <div id="progressRecommendation" hidden>
+                            <small>Progressiosuositus</small>
+
+                            <div class="recommendation-row">
+                                <strong id="recommendationTitle"></strong>
+
+                                <button type="button" id="applyRecommendation">
+                                    Käytä
+                                </button>
+                            </div>
+
+                            <span id="recommendationReason"></span>
                         </div>
 
                         <div class="set-inputs">
@@ -385,52 +468,45 @@
                     </form>
 
                     <p id="resultMessage"></p>
+
+                    <details id="currentExerciseSets">
+
+                        <summary id="currentExerciseSetsTitle">
+                            Suoritetut sarjat (0)
+                        </summary>
+
+                        <div id="currentExerciseSetsList"></div>
+
+                    </details>
+
                 </section>
 
                 <section class="recent">
 
                     <h2>Sarjapalautus</h2>
 
-                    <div id="restTimer">02:00</div>
-
-                    <div class="rest-controls">
-
-                        <button class="rest-button" data-seconds="60">
-                            60 s
-                        </button>
-
-                        <button class="rest-button" data-seconds="90">
-                            90 s
-                        </button>
-
-                        <button class="rest-button active" data-seconds="120">
-                            120 s
-                        </button>
-
-                        <button class="rest-button" data-seconds="180">
-                            180 s
-                        </button>
-
+                    <div class="rest-layout">
+                        <div id="restRing">
+                            <div class="rest-face">
+                                <div id="restTimer">02:00</div><small id="restTotal">/ 02:00</small>
+                            </div>
+                        </div>
+                        <div class="rest-tools"><select id="restChoice" aria-label="Palautusaika">
+                                <option value="60">60 s</option>
+                                <option value="90">90 s</option>
+                                <option value="120" selected>120 s</option>
+                                <option value="180">180 s</option>
+                            </select>
+                            <div class="rest-actions"><button id="startRest" type="button">Käynnistä</button><button
+                                    id="stopRest" type="button">Ohita</button></div><button id="restExtra"
+                                type="button">+30 s</button>
+                        </div>
                     </div>
-
-                    <div class="rest-actions">
-
-                        <button id="startRest" class="start-button">
-                            <i data-lucide="play"></i>
-                            Käynnistä
-                        </button>
-
-                        <button id="stopRest" class="rest-button">
-                            <i data-lucide="square"></i>
-                            Pysäytä
-                        </button>
-
-                    </div>
-
+                    <small id="nextExerciseHint"></small>
                 </section>
 
 
-                <div class="stats">
+                <div class="stats training-mini">
 
                     <div class="card">
                         <p>Treenin kesto</p>
@@ -444,30 +520,32 @@
 
                 </div>
 
-                <div class="active-workout-stats">
+                <details class="recent">
+                    <summary>Treenin sarjat ja tilastot</summary>
+                    <div class="active-workout-stats">
 
-                    <div class="card">
-                        <p>Sarjat</p>
-                        <h2 id="activeSets">0</h2>
+                        <div class="card">
+                            <p>Sarjat</p>
+                            <h2 id="activeSets">0</h2>
+                        </div>
+
+                        <h3>Tämän harjoituksen sarjat</h3>
+
+                        <div id="activeWorkoutList"></div>
+
+                        <div class="card">
+                            <p>Volyymi</p>
+                            <h2 id="activeVolume">0 kg</h2>
+                        </div>
+
+                        <div class="card">
+                            <p>Toistot</p>
+                            <h2 id="activeReps">0</h2>
+                        </div>
+
                     </div>
 
-                    <h3>Tämän harjoituksen sarjat</h3>
-
-                    <div id="activeWorkoutList"></div>
-
-                    <div class="card">
-                        <p>Volyymi</p>
-                        <h2 id="activeVolume">0 kg</h2>
-                    </div>
-
-                    <div class="card">
-                        <p>Toistot</p>
-                        <h2 id="activeReps">0</h2>
-                    </div>
-
-                </div>
-
-                <button id="finishWorkout" class="start-button">
+                </details><button id="finishWorkout" class="start-button">
                     Aloita harjoitus
                 </button>
 
@@ -489,13 +567,12 @@
             </section>
 
 
-            <section class="recent">
-
-                <h2>Treenipäiväkirja</h2>
+            <details class="recent">
+                <summary>Treenipäiväkirja</summary>
 
                 <div id="workoutDiary"></div>
 
-            </section>
+            </details>
 
             <details class="recent collapsible">
 
@@ -512,6 +589,15 @@
 
                 <h2>Henkilökohtaiset ennätykset</h2>
 
+                <input id="recordSearch" placeholder="Hae liikettä"><select id="recordMuscle">
+                    <option value="">Kaikki lihasryhmät</option>
+                    <option>Rinta</option>
+                    <option>Selkä</option>
+                    <option>Jalat</option>
+                    <option>Olkapäät</option>
+                    <option>Kädet</option>
+                    <option>Keskivartalo</option>
+                </select>
                 <div id="personalRecords"></div>
 
             </section>
@@ -523,17 +609,49 @@
                     <option value="">Valitse liike</option>
                 </select>
 
-                <canvas id="progressChart"></canvas>
+                <div class="filter-row"><select id="progressPeriod">
+                        <option value="30">1 kk</option>
+                        <option value="90" selected>3 kk</option>
+                        <option value="180">6 kk</option>
+                        <option value="365">1 v</option>
+                        <option value="0">Kaikki</option>
+                    </select><select id="progressMetric">
+                        <option value="weight">Paino</option>
+                        <option value="max">1RM</option>
+                        <option value="volume">Volyymi</option>
+                    </select></div>
+                <div id="progressCards" class="progress-cards"></div><canvas id="progressChart"></canvas>
+                <p id="progressDelta"></p>
             </section>
         </div>
 
         <div id="statistics" class="page">
+            <section class="recent">
+                <h2>Harjoitusaktiivisuus</h2>
+                <div class="filter-row"><button id="monthBack">‹</button><strong id="monthLabel"></strong><button
+                        id="monthNext">›</button></div>
+                <div id="activityCalendar"></div>
+                <p id="activityDetails"></p>
+                <div class="goal-layout">
+                    <div id="goalRing"><strong id="goalPercent"></strong></div>
+                    <p id="activityGoal"></p>
+                </div>
+            </section>
 
             <section class="recent">
 
                 <h2>Harjoittelutilastot</h2>
 
-                <div class="week-navigation">
+                <select id="statsPeriod">
+                    <option value="7">7 pv</option>
+                    <option value="28">4 vk</option>
+                    <option value="90">3 kk</option>
+                    <option value="180">6 kk</option>
+                    <option value="365">1 v</option>
+                    <option value="0">Kaikki</option>
+                </select>
+                <p id="statsComparison"></p>
+                <div class="week-navigation" hidden>
 
                     <button id="previousWeek" class="secondary-button">
                         ❮
@@ -581,7 +699,7 @@
                 <h2>Lihasryhmäkohtaiset sarjat</h2>
 
                 <p class="analytics-description">
-                    Valitun viikon harjoitussarjat lihasryhmittäin.
+                    Valitun ajanjakson harjoitussarjat lihasryhmittäin.
                 </p>
 
                 <div id="muscleAnalytics"></div>
@@ -593,7 +711,7 @@
                 <h2>Harjoitusvolyymin kehitys</h2>
 
                 <p class="analytics-description">
-                    Harjoitusvolyymi viimeisten 8 viikon ajalta.
+                    Harjoitusvolyymi valitulta ajanjaksolta.
                 </p>
 
                 <div class="analytics-chart-container">
@@ -606,8 +724,79 @@
 
         </div>
 
+        <div id="settings" class="page">
+
+            <h2>Asetukset</h2>
+
+            <section class="recent settings-card">
+
+                <h3>
+                    <i data-lucide="timer"></i>
+                    Harjoittelu
+                </h3>
+
+                <div class="setting-row">
+                    <label for="defaultRestSetting">
+                        Oletuspalautusaika
+                        <small>Uuden harjoituksen palautusaika</small>
+                    </label>
+
+                    <select id="defaultRestSetting">
+                        <option value="60">60 s</option>
+                        <option value="90">90 s</option>
+                        <option value="120">120 s</option>
+                        <option value="180">180 s</option>
+                    </select>
+                </div>
+
+                <div class="setting-row">
+                    <label for="restSoundSetting">
+                        Palautusääni
+                        <small>Äänimerkki palautuksen päättyessä</small>
+                    </label>
+
+                    <input type="checkbox" id="restSoundSetting" class="setting-toggle">
+                </div>
+
+                <div class="setting-row">
+
+                    <label for="weeklyGoalSetting">
+                        Viikkotavoite
+                        <small>Harjoituspäiviä viikossa</small>
+                    </label>
+
+                    <select id="weeklyGoalSetting">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                    </select>
+
+                </div>
+
+            </section>
+
+            <p class="settings-note">
+                Asetukset tallennetaan automaattisesti.
+            </p>
+
+        </div>
 
     </main>
+    <dialog id="completeDialog">
+        <div class="complete-check">✓</div>
+        <h2>Treeni valmis!</h2>
+        <p id="completeName">Kaikki suunnitellut sarjat suoritettu.</p>
+        <div class="complete-stats">
+            <div><small>Sarjat</small><strong id="completeSets"></strong></div>
+            <div><small>Volyymi</small><strong id="completeVolume"></strong></div>
+            <div><small>Kesto</small><strong id="completeTime"></strong></div>
+        </div><button id="completeContinue" class="start-button">▷ Jatka treeniä</button><button id="completeFinish"
+            class="secondary-button">Lopeta ja tallenna</button>
+    </dialog>
 
     <div id="toastContainer" aria-live="polite">
     </div>

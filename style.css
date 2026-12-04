@@ -1,13 +1,13 @@
 :root {
     /* Värit */
-    --background: #111318;
-    --surface: #1b1f27;
-    --surface-light: #252a34;
-    --border: #303642;
-    --accent: #ef4444;
-    --accent-hover: #dc2626;
-    --text: #f4f4f5;
-    --muted: #9298a5;
+    --background: #101010;
+    --surface: #1b1b1b;
+    --surface-light: #242424;
+    --border: #303030;
+    --accent: #e53935;
+    --accent-hover: #c62828;
+    --text: #f5f5f5;
+    --muted: #999999;
     --success: #22c55e;
 
     /* Pyöristykset */
@@ -44,8 +44,8 @@ body {
 
 .header {
     padding: 25px 40px;
-    background-color: #191c23;
-    border-bottom: 1px solid #30343d;
+    background-color: #1b1b1b;
+    border-bottom: 1px solid #303030;
     margin-left: 220px;
 }
 
@@ -56,11 +56,11 @@ body {
 }
 
 .header h1 span {
-    color: #e63535;
+    color: #e53935;
 }
 
 .header p {
-    color: #888d98;
+    color: #999999;
     font-size: 11px;
     letter-spacing: 2px;
 }
@@ -75,7 +75,7 @@ body {
 }
 
 .welcome p {
-    color: #9298a5;
+    color: #999999;
 }
 
 /* Tilastot */
@@ -96,7 +96,7 @@ body {
 }
 
 .card p {
-    color: #9298a5;
+    color: #999999;
     font-size: 11px;
 }
 
@@ -117,14 +117,14 @@ body {
 }
 
 .recent p {
-    color: #e63535;
+    color: #e53935;
 }
 
 /* Painike */
 
 .start-button {
     background-color: var(--accent);
-    color: #111318;
+    color: #101010;
     border: none;
     border-radius: var(--radius);
     padding: 16px 25px;
@@ -134,7 +134,7 @@ body {
     font-weight: 700;
     margin-top: 25px;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+    box-shadow: 0 4px 12px rgba(229, 57, 53, 0.15);
 }
 
 .start-button:hover:not(:disabled) {
@@ -152,8 +152,8 @@ body {
 }
 
 .workout-entry {
-    background-color: #111318;
-    border: 1px solid #30343d;
+    background-color: #101010;
+    border: 1px solid #303030;
     border-radius: 8px;
     padding: 15px;
     font-size: 15px;
@@ -165,30 +165,30 @@ body {
 
 .delete-button {
     background-color: transparent;
-    border: 1px solid #ef3338;
-    color: #ef3338;
+    border: 1px solid #e53935;
+    color: #e53935;
     padding: 8px 12px;
     border-radius: 6px;
     cursor: pointer;
 }
 
 .delete-button:hover {
-    background-color: #ef3338;
+    background-color: #e53935;
     color: white;
 }
 
 .workout-date {
     display: block;
-    color: #9298a5;
+    color: #999999;
     font-size: 12px;
     margin-top: 6px;
 }
 
 #programSelect {
     width: 100%;
-    background-color: #111318;
+    background-color: #101010;
     color: white;
-    border: 1px solid #30343d;
+    border: 1px solid #303030;
     border-radius: 8px;
     padding: 14px;
     font-size: 15px;
@@ -206,14 +206,14 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    background-color: #111318;
-    border: 1px solid #30343d;
+    background-color: #101010;
+    border: 1px solid #303030;
     border-radius: 8px;
     padding: 15px;
 }
 
 .exercise-button {
-    background-color: #ef3338;
+    background-color: #e53935;
     border: none;
     border-radius: 6px;
     padding: 8px 12px;
@@ -241,12 +241,12 @@ body {
 
 #workoutForm input:focus {
     border-color: var(--accent);
-    outline: 2px solid rgba(239, 68, 68, 0.2);
+    outline: 2px solid rgba(229, 57, 53, 0.2);
     outline-offset: 0;
 }
 
 #workoutForm label {
-    color: #9298a5;
+    color: #999999;
     font-size: 13px;
 }
 
@@ -256,9 +256,9 @@ body {
     width: 100%;
     padding: 14px;
     margin-bottom: 12px;
-    background-color: #111318;
+    background-color: #101010;
     color: white;
-    border: 1px solid #30343d;
+    border: 1px solid #303030;
     border-radius: 8px;
 }
 
@@ -277,29 +277,29 @@ body {
 }
 
 .record-card {
-    background-color: #111318;
-    border: 1px solid #30343d;
+    background-color: #101010;
+    border: 1px solid #303030;
     border-radius: 8px;
     padding: 16px;
 }
 
 .record-card h3 {
     font-size: 16px;
-    color: #ef3338;
+    color: #e53935;
 }
 
 .record-card p {
     font-size: 14px;
-    color: #9298a5;
+    color: #999999;
 }
 
 #progressExercise {
     box-sizing: border-box;
     width: 100%;
     padding: 14px;
-    background-color: #111318;
+    background-color: #101010;
     color: white;
-    border: 1px solid #30343d;
+    border: 1px solid #303030;
     border-radius: 8px;
     margin-bottom: 20px;
 }
@@ -324,8 +324,8 @@ body {
     bottom: 0;
     width: 220px;
     box-sizing: border-box;
-    background-color: #191c23;
-    border-right: 1px solid #30343d;
+    background-color: #1b1b1b;
+    border-right: 1px solid #303030;
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
@@ -333,7 +333,7 @@ body {
 }
 
 .nav-title {
-    color: #9298a5;
+    color: #999999;
     font-size: 11px;
     letter-spacing: 2px;
     margin-bottom: 15px;
@@ -342,7 +342,7 @@ body {
 .nav-button {
     background-color: transparent;
     border: none;
-    color: #9298a5;
+    color: #999999;
     text-align: left;
     padding: 14px;
     border-radius: 8px;
@@ -351,26 +351,26 @@ body {
 }
 
 .nav-button:hover {
-    background-color: #252933;
+    background-color: #242424;
     color: white;
 }
 
 .nav-button.active {
-    background-color: rgba(239, 51, 56, 0.12);
-    color: #ef3338;
+    background-color: rgba(229, 57, 53, 0.12);
+    color: #e53935;
 }
 
 .app-version {
     margin-top: auto;
     font-size: 12px;
-    color: #9298a5;
+    color: #999999;
 }
 
 #restTimer {
     font-size: 48px;
     font-weight: bold;
     text-align: center;
-    color: #ef4444;
+    color: #e53935;
     margin: 20px 0;
     font-variant-numeric: tabular-nums;
 }
@@ -382,20 +382,20 @@ body {
 }
 
 .rest-button {
-    background: #111318;
+    background: #101010;
     color: white;
-    border: 1px solid #30343d;
+    border: 1px solid #303030;
     border-radius: 8px;
     padding: 10px 15px;
     cursor: pointer;
 }
 
 .rest-button:hover {
-    border-color: #ef4444;
+    border-color: #e53935;
 }
 
 .rest-button.active {
-    background: #ef4444;
+    background: #e53935;
     color: white;
 }
 
@@ -407,8 +407,8 @@ body {
 }
 
 #workoutSummary {
-    background-color: #1b1e26;
-    border: 1px solid #30343d;
+    background-color: #1b1b1b;
+    border: 1px solid #303030;
     border-radius: 12px;
     padding: 24px;
     margin-top: 20px;
@@ -438,7 +438,7 @@ body {
 
 .collapsible > summary::after {
     content: "⌄";
-    color: #ef4444;
+    color: #e53935;
     font-size: 24px;
     transition: transform 0.2s ease;
 }
@@ -452,12 +452,12 @@ body {
 }
 
 .collapsible > summary:hover {
-    color: #ef4444;
+    color: #e53935;
 }
 
 .session-card {
-    background: #1b1e26;
-    border: 1px solid #30343d;
+    background: #1b1b1b;
+    border: 1px solid #303030;
     border-radius: 12px;
     padding: 18px;
     margin-top: 12px;
@@ -473,7 +473,7 @@ body {
 }
 
 .session-date {
-    color: #ef4444;
+    color: #e53935;
     font-size: 13px;
     margin-bottom: 8px;
     margin: 0;
@@ -489,7 +489,7 @@ body {
 }
 
 .session-stats small {
-    color: #9ca3af;
+    color: #a3a3a3;
 }
 
 .session-stats strong {
@@ -505,7 +505,7 @@ body {
 }
 
 .session-card[open] {
-    border-color: #ef4444;
+    border-color: #e53935;
 }
 
 #workoutDiary {
@@ -526,7 +526,7 @@ body {
 
 .session-card summary::after {
     content: "⌄";
-    color: #ef4444;
+    color: #e53935;
     font-size: 22px;
     transition: transform 0.2s ease;
 }
@@ -537,8 +537,8 @@ body {
 /* HARJOITUSOHJELMIEN EDITORI */
 
 #programEditor {
-    background: #111318;
-    border: 1px solid #30343d;
+    background: #101010;
+    border: 1px solid #303030;
     border-radius: 12px;
     padding: 20px;
     margin-top: 20px;
@@ -548,9 +548,9 @@ body {
 #programEditor select {
     box-sizing: border-box;
     width: 100%;
-    background: #191c23;
+    background: #1b1b1b;
     color: white;
-    border: 1px solid #30343d;
+    border: 1px solid #303030;
     border-radius: 8px;
     padding: 12px;
     font-size: 14px;
@@ -569,16 +569,16 @@ body {
 }
 
 .secondary-button {
-    background: #191c23;
+    background: #1b1b1b;
     color: white;
-    border: 1px solid #30343d;
+    border: 1px solid #303030;
     border-radius: 8px;
     padding: 12px 16px;
     cursor: pointer;
 }
 
 .secondary-button:hover {
-    border-color: #ef4444;
+    border-color: #e53935;
 }
 
 #customProgramList {
@@ -589,8 +589,8 @@ body {
 }
 
 .custom-program-card {
-    background: #111318;
-    border: 1px solid #30343d;
+    background: #101010;
+    border: 1px solid #303030;
     border-radius: 12px;
     padding: 18px;
 }
@@ -604,7 +604,7 @@ body {
 
 .custom-program-card > summary::after {
     content: "⌄";
-    color: #ef4444;
+    color: #e53935;
     position: absolute;
     right: 0;
     top: 10px;
@@ -612,7 +612,7 @@ body {
 }
 
 .custom-program-card[open] {
-    border-color: #ef4444;
+    border-color: #e53935;
 }
 
 .custom-program-card[open] > summary::after {
@@ -624,7 +624,7 @@ body {
 }
 
 .custom-program-card small {
-    color: #9298a5;
+    color: #999999;
 }
 
 .custom-program-card .program-exercise {
@@ -640,15 +640,15 @@ body {
 /* EDELLISEN HARJOITUKSEN TULOKSET */
 
 #previousPerformance {
-    background: #191c23;
-    border: 1px solid #30343d;
+    background: #1b1b1b;
+    border: 1px solid #303030;
     border-radius: 10px;
     padding: 18px;
     margin: 10px 0;
 }
 
 #previousPerformance h4 {
-    color: #9298a5;
+    color: #999999;
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -662,7 +662,7 @@ body {
 }
 
 .previous-stats small {
-    color: #9298a5;
+    color: #999999;
     font-size: 12px;
 }
 
@@ -673,13 +673,13 @@ body {
 }
 
 #previousExerciseSets {
-    border-top: 1px solid #30343d;
+    border-top: 1px solid #303030;
     margin-top: 18px;
     padding-top: 12px;
 }
 
 .previous-set {
-    color: #d1d5db;
+    color: #d5d5d5;
     font-size: 14px;
     padding: 7px 0;
 }
@@ -687,15 +687,15 @@ body {
 /* PROGRESSIIVINEN YLIKUORMITUS */
 
 #progressFeedback {
-    background: #191c23;
-    border: 1px solid #30343d;
+    background: #1b1b1b;
+    border: 1px solid #303030;
     border-radius: 10px;
     padding: 16px;
     margin: 10px 0;
 }
 
 #progressFeedback small {
-    color: #9298a5;
+    color: #999999;
     font-size: 12px;
 }
 
@@ -711,12 +711,12 @@ body {
 }
 
 #progressFeedback.negative {
-    border-color: #ef4444;
-    color: #ef4444;
+    border-color: #e53935;
+    color: #e53935;
 }
 
 #progressFeedback.neutral {
-    color: #9298a5;
+    color: #999999;
 }
 
 /* HARJOITTELUTILASTOT */
@@ -735,7 +735,7 @@ body {
 }
 
 .week-navigation small {
-    color: #9298a5;
+    color: #999999;
 }
 
 .week-navigation button:disabled {
@@ -750,14 +750,14 @@ body {
 }
 
 .analytics-card {
-    background: #111318;
-    border: 1px solid #30343d;
+    background: #101010;
+    border: 1px solid #303030;
     border-radius: 12px;
     padding: 18px;
 }
 
 .analytics-card small {
-    color: #9298a5;
+    color: #999999;
     font-size: 13px;
 }
 
@@ -770,7 +770,7 @@ body {
 /* LIHASRYHMÄTILASTOT */
 
 .analytics-description {
-    color: #9298a5;
+    color: #999999;
     font-size: 14px;
     margin-bottom: 24px;
 }
@@ -789,14 +789,14 @@ body {
 
 .muscle-bar {
     height: 10px;
-    background: #30343d;
+    background: #303030;
     border-radius: 5px;
     overflow: hidden;
 }
 
 .muscle-bar-fill {
     height: 100%;
-    background: #ef4444;
+    background: #e53935;
     border-radius: 5px;
     transition: width 0.3s ease;
 }
@@ -1250,11 +1250,11 @@ h3 {
 .workout-hero {
     background: linear-gradient(
         135deg,
-        #301e24,
+        #251b1b,
         var(--surface)
     );
 
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: 1px solid rgba(229, 57, 53, 0.3);
     border-radius: var(--radius-large);
     padding: var(--space-lg);
     box-shadow: var(--shadow);
@@ -2507,4 +2507,1273 @@ body {
         font-size: 11px;
     }
 
+}
+
+/* Ohjelmakokonaisuudet */
+.program-group-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; margin:8px 0; }
+.program-group-card > summary { cursor:pointer; padding:5px 0; }
+.program-group-card > summary strong { font-size:14px; }
+.program-group-card > summary small { display:block; color:var(--muted); font-size:11px; margin:4px 0; }
+.program-group-card .custom-program-card { margin:6px 0; padding:8px; }
+.program-group-card .custom-program-card summary { padding:4px 0; }
+#activeProgramGroup,#programGroup { width:100%; margin:6px 0; font-size:16px; }
+#newProgramGroup { margin:6px 0; }
+
+/* v0.6 unified compact controls */
+.filter-row,.rest-layout{display:flex;align-items:center;gap:8px;justify-content:space-between}.filter-row>*{min-width:0;flex:1}.rest-layout{justify-content:center}.rest-tools{flex:1;display:grid;gap:5px}.rest-tools button,#activityCalendar button,.filter-row button{background:var(--surface-light);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px}.rest-tools select{width:100%}#restRing{--fraction:100%;--ring:#22c55e;width:92px;height:92px;flex-shrink:0;border-radius:50%;background:conic-gradient(var(--ring) var(--fraction),var(--border) 0);display:grid;place-items:center}#restRing #restTimer{display:grid;place-items:center;width:80px;height:80px;border-radius:50%;background:var(--surface);font-size:23px;margin:0}#wholeProgress{width:100%;height:6px;accent-color:var(--success)}#nextExerciseHint{font-size:11px;color:var(--muted)}#activityCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:8px}#activityCalendar button.activity-done{background:#b91c1c}#activityDetails{overflow-wrap:anywhere}.done-day{outline:2px solid #22c55e}.record-card{cursor:pointer;padding:8px!important;margin:4px 0!important}.record-card h3{font-size:14px}.record-card p{font-size:11px;margin:2px 0}#personalRecords{max-height:260px;overflow:auto}#trainingPreview p{font-size:12px;margin:3px 0}#trainingReady button,#trainingChoice{width:100%;margin-top:6px}#completeDialog{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:20px;width:min(320px,90vw)}#completeDialog::backdrop{background:#000a}#completeDialog button{width:100%;margin-top:8px}#previousPerformance summary{font-size:12px;cursor:pointer}.training-mini{margin:4px 0!important}.training-mini .card{padding:5px!important}.training-mini h2{font-size:16px!important}#activeWorkoutPanel:has(#workoutSummary:not([hidden])) #workoutForm{display:none}#activeWorkoutPanel:has(#workoutSummary:not([hidden])) .rest-layout{display:none}
+
+/* v0.6.1 – yhtenäinen näkymäkerros */
+:root{color-scheme:dark;--background:#101010;--surface:#1b1b1b;--surface-light:#242424;--border:#303030;--accent:#e53935;--accent-hover:#c62828;--text:#f5f5f5;--muted:#999999;--success:#22c55e}
+body{color:var(--text);background:var(--background)}
+.header{background:var(--background);border-color:#303030}.header h1{letter-spacing:1px}
+.page .recent,.page .card,.analytics-card{border:1px solid #303030;box-shadow:none;background:#1b1b1b;border-radius:10px}
+.page h2,.page h3{color:var(--text)}.page p{color:var(--muted)}
+.page input,.page select{box-sizing:border-box;background:#242424;color:var(--text);border:1px solid #363636;border-radius:8px;padding:8px 10px;min-height:36px;font:inherit;font-size:16px;max-width:100%}
+.page select{appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999999' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.page .start-button,#completeDialog .start-button{background:#e53935;color:white;border:0;border-radius:8px;box-shadow:none;font-weight:650;min-height:38px;padding:8px 12px}
+.page .secondary-button,#completeDialog .secondary-button{background:#242424;border:1px solid #363636;color:var(--text);border-radius:8px;min-height:34px}
+#trainingReady{padding:12px}#trainingPreview h3{font-size:21px;margin:6px 0}#trainingPreview p{color:var(--muted);padding:3px 0;border-bottom:1px solid #242424}#trainingFree{background:transparent!important}
+#activeWorkoutPanel{background:transparent;border:0;padding:0;box-shadow:none}#activeWorkoutPanel .active-heading,#activeWorkoutPanel #workoutStatus{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#exerciseSetTracker{background:#242424;border:1px solid #303030;border-radius:9px;padding:10px;margin:0 0 8px}#trackerExerciseName{font-size:19px!important;line-height:1.2}#trackerSetCount{font-size:25px!important;color:var(--accent)}.plan-heading{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text)}.plan-heading span{color:var(--muted)}#wholeProgress{display:block;appearance:none;border:0;background:#303030;border-radius:8px;overflow:hidden;height:6px;margin:6px 0 10px}#wholeProgress::-webkit-progress-bar{background:#303030}#wholeProgress::-webkit-progress-value{background:#22c55e;border-radius:8px}#wholeProgress::-moz-progress-bar{background:#22c55e}.set-progress-segment{height:5px!important;background:#3a3a3a}.set-progress-segment.completed{background:#22c55e}
+#previousPerformance{background:#242424;border:1px solid #303030;border-radius:7px;padding:7px 9px}#previousPerformance summary{color:var(--text);font-weight:600}#workoutForm input{background:#242424}#workoutForm label{color:var(--muted)}#workoutForm .start-button{margin-top:5px}
+#restRing{width:116px;height:116px;background:conic-gradient(var(--ring) var(--fraction),#343434 0)}.rest-face{width:104px;height:104px;border-radius:50%;background:#1b1b1b;display:flex;flex-direction:column;align-items:center;justify-content:center}#restRing #restTimer{width:auto;height:auto;background:none;color:var(--text);font-size:29px;font-weight:750;line-height:1.15}.rest-face small{color:var(--muted);font-size:11px}.rest-tools button{min-height:34px}#nextExerciseHint{display:block;background:#242424;border-radius:7px;padding:8px;margin-top:8px;color:var(--muted)}#nextExerciseHint:empty{display:none}#finishWorkout{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important;margin:8px 0}
+.program-group-card{border:0;background:#1b1b1b;padding:12px;border-radius:12px}.program-group-card>summary{list-style:none;padding:6px 0 12px;border-bottom:1px solid #343434}.program-group-card>summary::after{content:'⌄';float:right}.program-group-card[open]>summary::after{content:'⌃'}.program-group-card .group-active{color:#22c55e;font-weight:600}.program-group-card .custom-program-card{background:transparent;border:0;border-bottom:1px solid #343434;border-radius:0;padding:10px 0;margin:0;box-shadow:none}.custom-program-card>summary{display:grid;grid-template-columns:34px 1fr;column-gap:9px;align-items:center;list-style:none}.custom-program-card>summary h3{margin:0;font-size:15px}.custom-program-card>summary small{grid-column:2;color:var(--muted)}.day-badge{grid-row:1/3;background:#303030;border-radius:7px;padding:8px 4px;text-align:center;font-size:11px;font-weight:700}#activeProgramGroup{border-radius:24px}
+#completeDialog{box-sizing:border-box;text-align:center;background:#1b1b1b;border:1px solid #3b3b3b;padding:14px;max-width:calc(100vw - 24px)}.complete-check{color:#22c55e;border:2px solid #22c55e;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;margin:auto;font-size:23px}#completeDialog h2{margin:6px 0}#completeDialog p{color:var(--muted);margin:4px 0 10px}.complete-stats,.progress-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.complete-stats>div,.progress-cards>div{background:#242424;border-radius:7px;padding:8px 5px}.complete-stats small,.progress-cards small{display:block;color:var(--muted);font-size:10px}.complete-stats strong,.progress-cards strong{display:block;font-size:14px}.progress-cards{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}.progress-cards>div{padding:10px}#progressDelta{color:var(--success)!important;font-weight:600}
+#activityCalendar button{aspect-ratio:1;min-width:0;padding:0;border:0;background:#242424;border-radius:7px}#activityCalendar button.activity-done{background:#c62828;color:white}#activityCalendar small{color:var(--muted);font-size:10px}.goal-layout{display:flex;align-items:center;gap:12px;border-top:1px solid #303030;margin-top:12px;padding-top:12px}#goalRing{--goal:0%;width:70px;height:70px;flex-shrink:0;border-radius:50%;background:conic-gradient(#e53935 var(--goal),#303030 0);display:grid;place-items:center}#goalPercent{display:grid;place-items:center;background:#1b1b1b;border-radius:50%;width:58px;height:58px;font-size:16px}.analytics-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.analytics-card{padding:8px 3px;text-align:center;min-width:0}.analytics-card strong{font-size:clamp(10px,3vw,16px);overflow-wrap:anywhere}.analytics-card small{font-size:10px}.muscle-bar-fill{background:linear-gradient(90deg,#c62828,#e53935)}
+@media(max-width:768px){.header{padding:7px 12px}.header h1{font-size:21px}.container{padding:8px 8px calc(66px + env(safe-area-inset-bottom))}.page .recent{padding:9px;margin:6px 0}.page h2{font-size:16px;margin:0 0 6px}#activeWorkoutPanel{padding:0}#workoutForm input{min-height:34px;padding:5px 8px}.training-mini{gap:6px}.analytics-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.analytics-card{padding:7px 3px}}
+
+/* Kokonaisuuseditori */
+#groupBuilder {display:grid;gap:10px;margin:12px 0;padding:12px;background:var(--surface);border-radius:12px;scroll-margin-top:12px;}
+#groupBuilder[hidden],#programs section[hidden]{display:none!important;}
+#groupBuilder input,#groupBuilder select{width:100%;min-width:0;box-sizing:border-box;background:var(--surface-light);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px;font-size:16px;min-height:36px;}
+#groupBuilder button{margin:0;min-height:36px;}
+#builderDays{display:grid;gap:10px;}
+.builder-day{padding:10px;background:var(--background);border-radius:10px;display:grid;gap:8px;}
+.builder-day-head{display:grid;grid-template-columns:minmax(0,1fr) 76px 32px;gap:5px;align-items:center;}
+.builder-exercise{padding:8px 0;border-top:1px solid var(--border);display:grid;gap:5px;}
+.builder-exercise-head{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:5px;}
+.builder-day-head button,.builder-exercise-head button{background:transparent;color:var(--muted);border:0;font-size:22px;padding:0;}
+.builder-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.builder-numbers label{font-size:11px;color:var(--muted);display:grid;gap:3px;}
+
+/* Avattavat harjoituspäivät */
+
+.builder-day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+.builder-day-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+}
+
+.builder-day-summary::-webkit-details-marker {
+    display: none;
+}
+
+.builder-day-summary::after {
+    content: "⌄";
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.builder-day[open] > .builder-day-summary::after {
+    transform: rotate(180deg);
+}
+
+.builder-day[open] > .builder-day-summary {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+}
+/* Ohjelmaeditorin liikehaku */
+
+.builder-exercise-search {
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.builder-exercise-search::placeholder {
+    color: var(--muted);
+}
+
+.builder-exercise-search:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+/* Älykäs liikevalitsin */
+
+.builder-exercise .exercise-picker-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+    background: #242424;
+    color: var(--text);
+    border: 1px solid #414141;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.builder-exercise .exercise-picker-button::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+    margin-right: 3px;
+    transition: transform 0.2s ease;
+}
+
+.exercise-picker-panel {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    margin: 6px 0;
+}
+
+.exercise-picker-search {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px;
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.exercise-picker-results {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.exercise-picker-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.exercise-picker-result small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.exercise-picker-result:hover {
+    background: var(--surface-light);
+}
+
+.builder-exercise select[hidden],
+.exercise-picker-panel[hidden] {
+    display: none !important;
+}
+
+.builder-exercise .exercise-picker-button::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background: var(--muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.builder-exercise .exercise-picker-button::after {
+    margin-left: auto;
+}
+
+.builder-exercise .exercise-picker-button:hover {
+    background: #303030;
+    border-color: var(--muted);
+}
+
+.builder-exercise .exercise-picker-button:active {
+    background: #363636;
+}
+
+.builder-exercise:has(.exercise-picker-panel:not([hidden]))
+.exercise-picker-button::after {
+    transform: rotate(225deg);
+}
+
+/* Tallennetut ohjelmakokonaisuudet */
+
+.program-group-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin: 8px 0;
+    box-shadow: none;
+}
+
+.program-group-card > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 4px;
+    padding: 8px 2px;
+    border: none;
+    list-style: none;
+    cursor: pointer;
+}
+
+.program-group-card > summary::-webkit-details-marker {
+    display: none;
+}
+
+.program-group-card > summary strong {
+    grid-column: 1;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.program-group-card > summary small {
+    grid-column: 1;
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.program-group-card > summary .group-active {
+    color: var(--success);
+}
+/* Ohjelmakortin nuoli */
+
+.program-group-card > summary::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: center;
+    justify-self: center;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.program-group-card[open] > summary::after {
+    content: "";
+    transform: rotate(225deg);
+}
+
+.program-group-card[open] > summary {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+}
+/* Ohjelmakokonaisuuden kansiokuvake */
+
+.program-group-card > summary {
+    position: relative;
+    padding-left: 32px;
+}
+
+.program-group-card > summary::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 19px;
+    height: 19px;
+    background: var(--muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.program-group-card > summary:has(.group-active)::before {
+    background: var(--accent);
+}
+
+/* Treenin aloitusnäkymä */
+
+#trainingReady {
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.training-today-card,
+.training-other-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.training-eyebrow {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+#trainingPreview h3 {
+    color: var(--text);
+    font-size: 24px;
+    margin: 4px 0;
+}
+
+.training-preview-info {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.training-preview-list {
+    border-top: 1px solid var(--border);
+    margin: 12px 0 8px;
+    padding-top: 6px;
+}
+
+.training-preview-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.training-preview-row small {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+#trainingReady #trainingStart {
+    min-height: 42px;
+    border-radius: 8px;
+    background: #c62828;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.training-other-card h3 {
+    font-size: 14px;
+    margin: 0 0 8px;
+}
+
+#trainingChoice {
+    width: 100%;
+    min-height: 38px;
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 16px;
+}
+
+#trainingReady #trainingOther,
+#trainingReady #trainingFree {
+    min-height: 34px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* Treenisivun valintavalikko */
+
+#trainingChoice {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 36px 8px 12px;
+    background-color: #242424;
+    color: var(--text);
+    border: 1px solid #414141;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239298a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+}
+
+#trainingChoice:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+/* Treenisivun toissijaiset painikkeet */
+
+#trainingReady #trainingOther,
+#trainingReady #trainingFree {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    background: #242424;
+    color: var(--text);
+    border: 1px solid #414141;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#trainingReady #trainingOther:hover,
+#trainingReady #trainingFree:hover {
+    background: #303030;
+    border-color: var(--muted);
+}
+
+#trainingReady #trainingOther:active,
+#trainingReady #trainingFree:active {
+    background: #363636;
+}
+/* Treenisivun avattavat valikot */
+
+#training details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin: 8px 0;
+}
+
+#training details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+    border: none;
+}
+
+#training details > summary::-webkit-details-marker {
+    display: none;
+}
+
+#training details > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+    margin-left: auto;
+    margin-right: 3px;
+    transition: transform 0.2s ease;
+}
+
+#training details[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+#training details[open] > summary {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+/* Liikekohtainen harjoitushistoria */
+
+#training .history-group {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 6px 0;
+}
+
+.history-group-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.history-group-title strong {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.history-group-title small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.history-date-heading {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 10px 0 4px;
+}
+
+.history-set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.history-set-row:last-child {
+    border-bottom: none;
+}
+
+.history-set-row .delete-button {
+    padding: 5px 8px;
+    min-height: 28px;
+    font-size: 11px;
+    border-radius: 6px;
+}
+/* Harjoitusvalikon nuolen korjaus */
+
+#training #trainingChoice {
+    appearance: none;
+    -webkit-appearance: none;
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    padding: 8px 36px 8px 12px;
+}
+/* Harjoituksen poistopainike */
+
+.session-card .delete-session-button {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.session-card .delete-session-button:hover {
+    background: rgba(229, 57, 53, 0.1);
+}
+
+.session-card .delete-session-button:active {
+    background: rgba(229, 57, 53, 0.2);
+}
+/* Aktiivisen harjoituksen näkyvyys */
+
+#activeWorkoutPanel:has(#workoutSummary:not([hidden]))
+> :not(#workoutSummary):not(#finishWorkout) {
+    display: none !important;
+}
+
+#activeWorkoutPanel[hidden],
+#trainingReady[hidden],
+#workoutSummary[hidden] {
+    display: none !important;
+}
+
+/* =================================
+   51B – AKTIIVISEN TREENIN VIIMEISTELY
+================================= */
+
+/* Harjoituksen eteneminen */
+
+#training #exerciseSetTracker {
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+#training .plan-heading {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#training #wholeProgress {
+    height: 8px;
+    margin: 8px 0 12px;
+}
+
+#training #trackerExerciseName {
+    font-size: 22px !important;
+    margin: 4px 0;
+}
+
+#training #trackerSetCount {
+    font-size: 30px !important;
+}
+
+#training #trackerExercisePosition,
+#training #trackerExerciseTarget {
+    font-size: 12px;
+}
+
+#training .set-progress-segment {
+    height: 6px !important;
+}
+
+/* Sarjapalautuksen asettelu */
+
+#training .rest-layout {
+    justify-content: flex-start;
+    gap: 16px;
+}
+
+#training .rest-tools {
+    max-width: 320px;
+    min-width: 0;
+}
+
+#training #restExtra {
+    width: 100%;
+}
+
+/* Piilotetaan ylimääräinen kello */
+
+#training .training-mini .card:has(#workoutTimer) {
+    display: none;
+}
+
+#training .training-mini {
+    grid-template-columns: 1fr;
+}
+
+/* Harjoituksen lopetuspainike */
+
+#training #finishWorkout {
+    width: 100%;
+    min-height: 40px;
+    font-size: 14px;
+    border-radius: 8px;
+}
+
+/* Historia piiloon aktiivisen treenin ajaksi */
+
+body:has(#activeWorkoutIndicator:not([hidden]))
+#training > details {
+    display: none;
+}
+
+/* Kompakti puhelinnäkymä */
+
+@media (max-width: 768px) {
+
+    #training #exerciseSetTracker {
+        padding: 8px;
+        margin-bottom: 6px;
+    }
+
+    #training .plan-heading {
+        font-size: 11px;
+    }
+
+    #training #trackerExerciseName {
+        font-size: 18px !important;
+    }
+
+    #training #trackerSetCount {
+        font-size: 24px !important;
+    }
+
+    #training #trackerExercisePosition,
+    #training #trackerExerciseTarget {
+        font-size: 10px;
+    }
+
+    #training #wholeProgress {
+        height: 6px;
+        margin: 5px 0 8px;
+    }
+
+    #training .rest-layout {
+        gap: 8px;
+    }
+
+    #training #finishWorkout {
+        min-height: 36px;
+        font-size: 12px;
+    }
+}
+/* 52 – Harjoituksen liikkeenvaihto */
+
+#training #exerciseSwitchMenu {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: 8px 0 0;
+}
+
+#training #exerciseSwitchMenu > summary {
+    font-size: 12px;
+    padding: 4px 0;
+}
+
+#exerciseSwitchList {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+#training .exercise-switch-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-align: left;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#training .exercise-switch-option small {
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+#training .exercise-switch-option.selected {
+    border-color: var(--accent);
+}
+
+#training .exercise-switch-option.completed small {
+    color: var(--success);
+}
+
+#training .exercise-switch-option:hover {
+    background: #303030;
+}
+/* 53 – Suoritettujen sarjojen muokkaaminen */
+
+#training #currentExerciseSets {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 8px 0 0;
+}
+
+#training #currentExerciseSets > summary {
+    font-size: 12px;
+}
+
+.editable-set-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.editable-set-row:last-child {
+    border-bottom: none;
+}
+
+.editable-set-row span {
+    flex: 1;
+    font-size: 13px;
+}
+
+.editable-set-row button {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.editable-set-row .remove-active-set {
+    color: var(--accent);
+}
+
+#currentExerciseSetsList {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* 53B – Sarjojen muokkausnäkymä */
+
+#training .editable-set-row button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.editable-set-row button svg {
+    width: 15px;
+    height: 15px;
+}
+
+.edit-active-set {
+    color: var(--muted);
+}
+
+.remove-active-set {
+    color: var(--accent);
+}
+
+.active-set-editor {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 8px;
+}
+
+.active-set-editor h3 {
+    color: var(--text);
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.active-set-editor input {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.active-set-editor label {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.active-set-editor-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.active-set-editor-actions button {
+    min-height: 34px;
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#cancelSetEdit {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+#saveSetEdit {
+    background: #15803d;
+    color: white;
+    border: none;
+}
+
+/* 55 – Varmuuskopiointi */
+
+#backupPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#backupPanel h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+#backupPanel p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+#backupPanel button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#backupPanel button svg {
+    width: 16px;
+    height: 16px;
+}
+
+#exportBackup {
+    background: var(--accent);
+    color: white;
+    border: none;
+}
+
+#importBackup {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+#lastBackupDate {
+    font-size: 10px;
+    color: var(--muted);
+}
+/* 55B – Päävalikon lopetuspainike */
+
+#dashboardFinishWorkout {
+    display: none;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#dashboardFinishWorkout svg {
+    width: 14px;
+    height: 14px;
+}
+
+body:has(#activeWorkoutIndicator:not([hidden]))
+#dashboardFinishWorkout {
+    display: flex !important;
+}
+
+#dashboardFinishWorkout:hover {
+    background: rgba(229, 57, 53, 0.1);
+}
+/* 56A – Asetukset */
+
+.header {
+    position: relative;
+}
+
+#openSettings {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+    border-radius: 8px;
+}
+#openSettings:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+.header:has(#activeWorkoutIndicator:not([hidden]))
+#openSettings {
+    top: 4px;
+    transform: none;
+}
+
+#openSettings svg {
+    width: 21px;
+    height: 21px;
+}
+
+#settings > h2 {
+    font-size: 22px;
+    margin: 4px 0 12px;
+}
+
+.settings-card {
+    padding: 12px;
+}
+
+.settings-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.settings-card h3 svg {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+}
+
+.setting-row label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.setting-row small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 400;
+    margin-top: 3px;
+}
+
+.setting-row select {
+    width: 90px;
+    flex-shrink: 0;
+}
+
+#settings .setting-toggle {
+    appearance: none;
+    width: 38px;
+    height: 22px;
+    min-height: 22px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 20px;
+    background: var(--border);
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.setting-toggle::before {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 3px;
+    left: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+
+#settings .setting-toggle:checked {
+    background: var(--success);
+}
+
+.setting-toggle:checked::before {
+    transform: translateX(16px);
+}
+
+.settings-note {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* 56B – Asetusten viimeistely */
+
+#settings #backupPanel {
+    padding: 12px;
+}
+
+#settings #backupPanel h2 {
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+#settings #backupPanel p {
+    font-size: 11px;
+}
+
+#settings .setting-row > span {
+    font-size: 13px;
+}
+
+#settings #resetSettings {
+    width: 100%;
+    min-height: 36px;
+    font-size: 12px;
+    margin: 4px 0 10px;
+}
+
+#settings .setting-row:last-child {
+    padding-bottom: 4px;
+}
+
+#settings #lastBackupDate {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+/* =================================
+   PUNTTI – PROGRESSIOSUOSITUKSET
+================================= */
+
+#progressRecommendation {
+    background: var(--surface-light);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 4px 0;
+}
+
+#progressRecommendation > small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.recommendation-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 3px 0;
+}
+
+#recommendationTitle {
+    color: var(--success);
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+#recommendationReason {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+#applyRecommendation {
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--success);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 6px;
+    padding: 5px 12px;
+    min-height: 30px;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+#activityDetails {
+    margin-top: 10px;
+}
+
+#activityDetails h4 {
+    font-size: 13px;
+    margin: 0 0 8px;
+    text-transform: capitalize;
+}
+
+.activity-session {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 5px;
+}
+
+.activity-session summary {
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.activity-exercise {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+}
+
+.activity-exercise:first-of-type {
+    margin-top: 8px;
+}
+
+.activity-exercise span {
+    color: var(--muted);
+}
+
+.activity-exercise strong {
+    white-space: nowrap;
+    font-size: 11px;
 }
